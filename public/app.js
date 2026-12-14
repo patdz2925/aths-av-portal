@@ -72,6 +72,7 @@ function renderSavedTicketsBar() {
 
 let audioCtx = null;
 const alertedBorrowIds = new Set();
+const alertedBorrowCodes = new Set();
 let adminInitialLoaded = false;
 
 function unlockAlertAudio() {
@@ -83,29 +84,29 @@ function unlockAlertAudio() {
   }
 }
 
-function playBorrowAlertSound() {
+async function playBorrowAlertSound() {
   if (!state.adminPin) return;
   try {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) return;
     if (!audioCtx) audioCtx = new Ctx();
     if (audioCtx.state === 'suspended') {
-      audioCtx.resume().catch(() => {});
+      await audioCtx.resume().catch(() => {});
     }
     const now = audioCtx.currentTime;
-    const notes = [880, 1174.66];
+    const notes = [880, 1174.66, 1567.98];
     notes.forEach((freq, idx) => {
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, now + idx * 0.14);
-      gain.gain.setValueAtTime(0.001, now + idx * 0.14);
-      gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.14 + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.28);
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now + idx * 0.13);
+      gain.gain.setValueAtTime(0.001, now + idx * 0.13);
+      gain.gain.exponentialRampToValueAtTime(0.35, now + idx * 0.13 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.13 + 0.34);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
-      osc.start(now + idx * 0.14);
-      osc.stop(now + idx * 0.14 + 0.3);
+      osc.start(now + idx * 0.13);
+      osc.stop(now + idx * 0.13 + 0.36);
     });
   } catch {
     // Ignore audio errors if browser blocks autoplay before user interaction
@@ -593,14 +594,19 @@ async function loadAdminData() {
     state.inventory = data.inventory || [];
 
     if (!adminInitialLoaded) {
-      state.adminRequests.forEach((r) => alertedBorrowIds.add(r.id));
+      state.adminRequests.forEach((r) => {
+        alertedBorrowIds.add(r.id);
+        alertedBorrowCodes.add(r.ticketCode);
+      });
       adminInitialLoaded = true;
     } else {
       let hasNewBorrow = false;
       for (const r of state.adminRequests) {
         if (!alertedBorrowIds.has(r.id)) {
           alertedBorrowIds.add(r.id);
-          if (r.type === 'borrow' && r.status === 'pending') {
+          const alreadyAlerted = alertedBorrowCodes.has(r.ticketCode);
+          alertedBorrowCodes.add(r.ticketCode);
+          if (!alreadyAlerted && r.type === 'borrow' && r.status === 'pending') {
             hasNewBorrow = true;
           }
         }
@@ -998,6 +1004,10 @@ document.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('pointerdown', () => {
     if (state.adminPin) unlockAlertAudio();
   }, { passive: true });
+  $('#admin-sound-btn')?.addEventListener('click', () => {
+    unlockAlertAudio();
+    playBorrowAlertSound();
+  });
   $('#admin-refresh-btn').addEventListener('click', loadAdminData);
   $('#admin-logout-btn').addEventListener('click', logoutAdmin);
 
@@ -1099,6 +1109,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (state.adminPin) {
     $('#admin-login-card').classList.add('hidden');
     $('#admin-dashboard').classList.remove('hidden');
+    loadAdminData();
   }
 
   // Initial load & live sync
@@ -1110,7 +1121,22 @@ document.addEventListener('DOMContentLoaded', () => {
 function initLiveSync() {
   if (typeof EventSource !== 'undefined') {
     const es = new EventSource('/api/events');
-    es.addEventListener('requests_updated', () => {
+    es.addEventListener('requests_updated', (e) => {
+      try {
+        const payload = JSON.parse(e.data || '{}');
+        if (
+          state.adminPin &&
+          payload.action === 'created' &&
+          payload.requestType === 'borrow' &&
+          payload.ticketCode &&
+          !alertedBorrowCodes.has(payload.ticketCode)
+        ) {
+          alertedBorrowCodes.add(payload.ticketCode);
+          playBorrowAlertSound();
+        }
+      } catch {
+        // Ignore malformed SSE payload
+      }
       loadInventory();
       if (state.adminPin) {
         loadAdminData();
