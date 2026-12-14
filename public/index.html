@@ -29,7 +29,7 @@
 
       <!-- Desktop Navigation -->
       <nav class="desktop-nav" aria-label="Main navigation">
-        <button class="nav-btn active" data-tab="home">Home</button>
+        <button class="nav-btn active" data-tab="home" aria-current="page">Home</button>
         <button class="nav-btn" data-tab="request">New Request</button>
         <button class="nav-btn" data-tab="track">Track Status</button>
         <button class="nav-btn" data-tab="admin">AV Tech Admin</button>
@@ -62,7 +62,7 @@
             <div class="hero-cta-row">
               <button class="btn-primary" id="hero-borrow-btn">
                 <span>Borrow Equipment</span>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
               </button>
               <button class="btn-secondary" id="hero-trouble-btn">
                 <span>Report TV Issue</span>
@@ -74,7 +74,7 @@
           <div class="metric-pair">
             <div class="metric-card tinted-blue">
               <div class="metric-icon-circle blue-circle">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 3h-8l-2 4h12z"/></svg>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 3h-8l-2 4h12z"/></svg>
               </div>
               <div class="metric-value-row">
                 <span class="metric-num" id="home-avail-count">--</span>
@@ -85,7 +85,7 @@
 
             <div class="metric-card white-card">
               <div class="metric-icon-circle soft-circle">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
               </div>
               <div class="metric-value-row">
                 <span class="metric-num" id="home-types-count">7</span>
@@ -102,18 +102,18 @@
             <div class="feature-card-top">
               <span class="pill-badge white-pill">Equipment</span>
               <span class="arrow-circle">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
               </span>
             </div>
             <h3>Borrow HDMI, Speakers &amp; Gear</h3>
-            <p>Requires ID No., Section, Name &amp; Teacher-in-Charge.</p>
+            <p>Requires Section, Full Name &amp; Teacher-in-Charge.</p>
           </button>
 
           <button class="feature-card royal-card" data-quick-request="troubleshoot">
             <div class="feature-card-top">
               <span class="pill-badge glass-pill">Support</span>
               <span class="arrow-circle light-arrow">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
               </span>
             </div>
             <h3>Classroom TV Troubleshooting</h3>
@@ -144,66 +144,61 @@
                 <h2>Submit AV Request</h2>
               </div>
               <div class="segmented-control" role="tablist" aria-label="Request Type">
-                <button type="button" class="seg-btn active" data-req-type="borrow">Borrow Gear</button>
-                <button type="button" class="seg-btn" data-req-type="troubleshoot">TV Troubleshoot</button>
+                <button type="button" class="seg-btn active" data-req-type="borrow" role="tab" aria-selected="true">Borrow Gear</button>
+                <button type="button" class="seg-btn" data-req-type="troubleshoot" role="tab" aria-selected="false">TV Troubleshoot</button>
               </div>
             </div>
 
             <form id="av-request-form" novalidate>
               <!-- Borrower / Requester Role -->
               <div class="field-group">
-                <label class="field-label">I am a</label>
-                <div class="role-pills">
-                  <button type="button" class="role-pill active" data-role="student">Student</button>
-                  <button type="button" class="role-pill" data-role="teacher">Teacher / Faculty</button>
+                <span class="field-label" id="role-group-label">I am a</span>
+                <div class="role-pills" role="group" aria-labelledby="role-group-label">
+                  <button type="button" class="role-pill active" data-role="student" aria-pressed="true">Student</button>
+                  <button type="button" class="role-pill" data-role="teacher" aria-pressed="false">Teacher / Faculty</button>
                 </div>
               </div>
 
               <!-- Identity Grid -->
               <div class="fields-grid">
                 <div class="field-group">
-                  <label class="field-label" for="idNumber">ID Number <span class="req">*</span></label>
-                  <input type="text" id="idNumber" name="idNumber" required />
+                  <label class="field-label" for="section" id="section-label">Section <span class="req">*</span></label>
+                  <input type="text" id="section" name="section" maxlength="30" placeholder="e.g. 11-3 STEM" required />
                 </div>
 
                 <div class="field-group">
-                  <label class="field-label" for="section" id="section-label">Section <span class="req">*</span></label>
-                  <input type="text" id="section" name="section" required />
-                </div>
-
-                <div class="field-group full-span">
                   <label class="field-label" for="fullName">Full Name <span class="req">*</span></label>
-                  <input type="text" id="fullName" name="fullName" required />
+                  <input type="text" id="fullName" name="fullName" maxlength="80" placeholder="First and Last Name" autocomplete="name" required />
                 </div>
 
                 <div class="field-group" id="teacher-charge-group">
                   <label class="field-label" for="teacherInCharge">
                     Teacher-in-Charge <span class="req" id="teacher-req-star">*</span>
                   </label>
-                  <input type="text" id="teacherInCharge" name="teacherInCharge" required />
+                  <input type="text" id="teacherInCharge" name="teacherInCharge" maxlength="80" placeholder="e.g. Mr. Dela Cruz" required />
                 </div>
 
                 <div class="field-group">
                   <label class="field-label" for="room">Room / Location <span class="req">*</span></label>
-                  <input type="text" id="room" name="room" required />
+                  <input type="text" id="room" name="room" maxlength="60" placeholder="e.g. 11-3/ALT" required />
                 </div>
               </div>
 
               <!-- BORROW-SPECIFIC FIELDS -->
               <div id="borrow-fields">
                 <div class="field-group">
-                  <label class="field-label">Select Equipment to Borrow <span class="req">*</span></label>
-                  <div id="equipment-selector" class="equipment-selector-grid"></div>
+                  <span class="field-label" id="equip-group-label">Select Equipment to Borrow <span class="req">*</span></span>
+                  <div id="equipment-selector" class="equipment-selector-grid" role="group" aria-labelledby="equip-group-label"></div>
                 </div>
 
                 <div class="fields-grid">
                   <div class="field-group">
                     <label class="field-label" for="returnTime">Expected Return Time</label>
-                    <input type="text" id="returnTime" name="returnTime" />
+                    <input type="text" id="returnTime" name="returnTime" maxlength="40" placeholder="e.g. 3:30 PM" />
                   </div>
                   <div class="field-group">
                     <label class="field-label" for="purpose">Purpose / Subject</label>
-                    <input type="text" id="purpose" name="purpose" />
+                    <input type="text" id="purpose" name="purpose" maxlength="120" placeholder="e.g. Class presentation" />
                   </div>
                 </div>
               </div>
@@ -211,33 +206,33 @@
               <!-- TROUBLESHOOT-SPECIFIC FIELDS -->
               <div id="troubleshoot-fields" class="hidden">
                 <div class="field-group">
-                  <label class="field-label">TV / AV Issue Type <span class="req">*</span></label>
-                  <div class="issue-chips" id="issue-chips">
-                    <button type="button" class="chip-btn" data-issue="No Display / HDMI Signal">No Display / HDMI Signal</button>
-                    <button type="button" class="chip-btn" data-issue="No Audio / Speaker Issue">No Audio / Speaker Issue</button>
-                    <button type="button" class="chip-btn" data-issue="TV Won't Turn On">TV Won't Turn On</button>
-                    <button type="button" class="chip-btn" data-issue="Remote / Input Source Stuck">Remote / Input Stuck</button>
-                    <button type="button" class="chip-btn" data-issue="Projector / Mic Setup">Projector / Mic Setup</button>
-                    <button type="button" class="chip-btn" data-issue="Other AV Issue">Other AV Issue</button>
+                  <span class="field-label" id="issue-group-label">TV / AV Issue Type <span class="req">*</span></span>
+                  <div class="issue-chips" id="issue-chips" role="group" aria-labelledby="issue-group-label">
+                    <button type="button" class="chip-btn" data-issue="No Display / HDMI Signal" aria-pressed="false">No Display / HDMI Signal</button>
+                    <button type="button" class="chip-btn" data-issue="No Audio / Speaker Issue" aria-pressed="false">No Audio / Speaker Issue</button>
+                    <button type="button" class="chip-btn" data-issue="TV Won't Turn On" aria-pressed="false">TV Won't Turn On</button>
+                    <button type="button" class="chip-btn" data-issue="Remote / Input Source Stuck" aria-pressed="false">Remote / Input Stuck</button>
+                    <button type="button" class="chip-btn" data-issue="Projector / Mic Setup" aria-pressed="false">Projector / Mic Setup</button>
+                    <button type="button" class="chip-btn" data-issue="Other AV Issue" aria-pressed="false">Other AV Issue</button>
                   </div>
                 </div>
 
                 <div class="fields-grid">
                   <div class="field-group">
-                    <label class="field-label">Urgency</label>
-                    <div class="role-pills">
-                      <button type="button" class="urgency-pill active" data-urgency="normal">Normal</button>
-                      <button type="button" class="urgency-pill" data-urgency="urgent">Urgent (Class Ongoing)</button>
+                    <span class="field-label" id="urgency-group-label">Urgency</span>
+                    <div class="role-pills" role="group" aria-labelledby="urgency-group-label">
+                      <button type="button" class="urgency-pill active" data-urgency="normal" aria-pressed="true">Normal</button>
+                      <button type="button" class="urgency-pill" data-urgency="urgent" aria-pressed="false">Urgent (Class Ongoing)</button>
                     </div>
                   </div>
                   <div class="field-group full-span">
                     <label class="field-label" for="description">Additional Details</label>
-                    <textarea id="description" name="description" rows="2"></textarea>
+                    <textarea id="description" name="description" rows="2" maxlength="400" placeholder="Briefly describe the issue (e.g. TV turns on but shows No Signal)"></textarea>
                   </div>
                 </div>
               </div>
 
-              <div id="form-error" class="alert-box error hidden"></div>
+              <div id="form-error" class="alert-box error hidden" role="alert"></div>
 
               <button type="submit" class="btn-primary btn-full" id="submit-request-btn">
                 Submit Request to AV Technicians
@@ -246,9 +241,9 @@
           </div>
 
           <!-- Success Ticket Card -->
-          <div id="ticket-success-card" class="glass-card success-card hidden">
+          <div id="ticket-success-card" class="glass-card success-card hidden" aria-live="polite">
             <div class="success-icon">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
             </div>
             <span class="pill-badge blue-pill">Request Submitted</span>
             <h2 id="success-ticket-code">AV-1003</h2>
@@ -268,20 +263,20 @@
             <div>
               <span class="pill-badge blue-pill">Live Lookup</span>
               <h2>Track Your Request</h2>
-              <p class="muted-text">Enter your School ID Number (e.g. <code>16-2116</code>) or Ticket Code (e.g. <code>AV-1001</code>).</p>
+              <p class="muted-text">Enter your Ticket Code (e.g. <code>AV-1001</code>) or Full Name.</p>
             </div>
           </div>
 
           <form id="track-form" class="search-bar-row">
-            <input type="text" id="track-query" placeholder="Enter ID Number or Ticket Code" required />
-            <button type="submit" class="btn-primary">Search</button>
+            <input type="search" id="track-query" maxlength="40" aria-label="Ticket Code or Full Name" placeholder="Enter Ticket Code or Full Name" required />
+            <button type="submit" class="btn-primary" id="track-search-btn">Search</button>
           </form>
 
           <div id="saved-tickets-bar" class="lan-chips hidden"></div>
 
-          <div id="track-results" class="requests-list">
+          <div id="track-results" class="requests-list" aria-live="polite">
             <div class="empty-state">
-              <p>Enter your ID Number or Ticket Code above to view live approval, borrowing, or repair status.</p>
+              <p>Enter your Ticket Code or Full Name above to view live approval, borrowing, or repair status.</p>
             </div>
           </div>
         </div>
@@ -298,10 +293,10 @@
           <h2>Admin Panel Access</h2>
           <p class="muted-text">Enter the AV Technician PIN to manage requests, borrowed gear, and QR codes.</p>
           <form id="admin-login-form" class="pin-form">
-            <input type="password" id="admin-pin-input" placeholder="Enter PIN (default: 1970)" required />
-            <button type="submit" class="btn-primary">Unlock Panel</button>
+            <input type="password" id="admin-pin-input" maxlength="32" aria-label="AV Technician PIN" placeholder="Enter AV Tech PIN" required />
+            <button type="submit" class="btn-primary" id="admin-login-btn">Unlock Panel</button>
           </form>
-          <div id="admin-login-error" class="alert-box error hidden"></div>
+          <div id="admin-login-error" class="alert-box error hidden" role="alert"></div>
         </div>
 
         <!-- Admin Dashboard -->
@@ -346,15 +341,19 @@
 
           <!-- View 1: Requests Queue -->
           <div id="admin-view-requests" class="admin-subview active">
-            <div class="filter-pills-row">
-              <button class="filter-pill active" data-filter="all">All</button>
-              <button class="filter-pill" data-filter="pending">Pending</button>
-              <button class="filter-pill" data-filter="borrow">Borrowing</button>
-              <button class="filter-pill" data-filter="troubleshoot">TV Troubleshoot</button>
-              <button class="filter-pill" data-filter="active">Active / Out</button>
-              <button class="filter-pill" data-filter="completed">Completed</button>
+            <div class="admin-queue-toolbar">
+              <div class="filter-pills-row">
+                <button class="filter-pill active" data-filter="all" aria-pressed="true">All</button>
+                <button class="filter-pill" data-filter="pending" aria-pressed="false">Pending</button>
+                <button class="filter-pill" data-filter="borrow" aria-pressed="false">Borrowing</button>
+                <button class="filter-pill" data-filter="troubleshoot" aria-pressed="false">TV Troubleshoot</button>
+                <button class="filter-pill" data-filter="active" aria-pressed="false">Active / Out</button>
+                <button class="filter-pill" data-filter="completed" aria-pressed="false">Completed</button>
+              </div>
+              <input type="search" id="admin-queue-search" class="admin-queue-search" maxlength="40" aria-label="Filter queue by ticket, room, or name" placeholder="Filter ticket, room, or name..." />
             </div>
-            <div id="admin-requests-list" class="requests-list"></div>
+            <div id="admin-requests-error" class="alert-box error hidden" role="alert" style="margin-bottom:12px;"></div>
+            <div id="admin-requests-list" class="requests-list" aria-live="polite"></div>
           </div>
 
           <!-- View 2: Inventory -->
@@ -397,7 +396,7 @@
           <!-- View 3: QR Code Poster Generator -->
           <div id="admin-view-qr" class="admin-subview hidden">
             <div class="qr-layout">
-              <div class="glass-card section-card">
+              <div class="glass-card section-card qr-controls-card">
                 <h3>QR Code Link Settings</h3>
                 <p class="muted-text">
                   Students and teachers scan this QR code with their phone camera to open the request portal.
@@ -427,7 +426,7 @@
                 </div>
                 <div class="poster-requirements">
                   <strong>Required before borrowing:</strong>
-                  <span>ID No. &bull; Section &bull; Full Name &bull; Teacher-in-Charge</span>
+                  <span>Section &bull; Full Name &bull; Teacher-in-Charge &bull; Room</span>
                 </div>
                 <p class="poster-credit">Powered by <strong>ATecHS Society</strong></p>
               </div>
@@ -439,23 +438,47 @@
 
     <!-- Floating Bottom Pill Nav (Mobile & Tablet, inspired by reference UI) -->
     <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
-      <button class="mob-nav-btn active" data-tab="home" aria-label="Home">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <button class="mob-nav-btn active" data-tab="home" aria-label="Home" aria-current="page">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
         <span>Home</span>
       </button>
       <button class="mob-nav-btn" data-tab="request" aria-label="Request">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="10"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
         <span>Request</span>
       </button>
       <button class="mob-nav-btn" data-tab="track" aria-label="Track">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
         <span>Track</span>
       </button>
       <button class="mob-nav-btn" data-tab="admin" aria-label="Admin">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
         <span>Admin</span>
       </button>
     </nav>
+  </div>
+
+  <!-- Admin Assign & Remarks Modal -->
+  <div id="admin-action-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="admin-modal-title">Update Request</h3>
+        <button type="button" class="btn-secondary btn-sm" id="admin-modal-close" aria-label="Close modal">Close</button>
+      </div>
+      <form id="admin-action-form">
+        <div class="field-group">
+          <label class="field-label" for="admin-tech-name">Assigned AV Technician</label>
+          <input type="text" id="admin-tech-name" maxlength="60" placeholder="e.g. ATecHS AV Tech" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="admin-tech-notes">Remarks / Notes (Optional)</label>
+          <textarea id="admin-tech-notes" rows="2" maxlength="200" placeholder="e.g. Released with power cable"></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="admin-modal-cancel">Cancel</button>
+          <button type="submit" class="btn-primary" id="admin-modal-submit">Confirm</button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <script src="app.js"></script>

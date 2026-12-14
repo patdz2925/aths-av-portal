@@ -45,12 +45,10 @@ function saveMyTicket(req) {
   const list = getSavedTickets().filter((t) => t.ticketCode !== req.ticketCode);
   list.unshift({
     ticketCode: req.ticketCode,
-    idNumber: req.idNumber,
     fullName: req.fullName,
     type: req.type
   });
   localStorage.setItem('aths_my_tickets', JSON.stringify(list.slice(0, 8)));
-  localStorage.setItem('aths_last_id', req.idNumber);
 }
 
 function renderSavedTicketsBar() {
@@ -67,7 +65,7 @@ function renderSavedTicketsBar() {
     saved
       .map(
         (t) =>
-          `<button type="button" class="filter-pill" data-saved-code="${escapeHtml(t.ticketCode)}">${escapeHtml(t.ticketCode)} (${escapeHtml(t.idNumber)})</button>`
+          `<button type="button" class="filter-pill" data-saved-code="${escapeHtml(t.ticketCode)}">${escapeHtml(t.ticketCode)}${t.fullName ? ` (${escapeHtml(t.fullName)})` : ''}</button>`
       )
       .join('');
 }
@@ -112,7 +110,10 @@ function switchTab(tabName) {
   $(`#tab-${tabName}`)?.classList.add('active');
 
   $$('.nav-btn, .mob-nav-btn').forEach((btn) => {
-    btn.classList.toggle('active', btn.dataset.tab === tabName);
+    const isActive = btn.dataset.tab === tabName;
+    btn.classList.toggle('active', isActive);
+    if (isActive) btn.setAttribute('aria-current', 'page');
+    else btn.removeAttribute('aria-current');
   });
 
   if (tabName === 'home' || tabName === 'request') {
@@ -143,12 +144,16 @@ function openRequestForm(type) {
 async function loadInventory() {
   try {
     const res = await fetch('/api/inventory');
+    if (!res.ok) throw new Error('Unable to load equipment inventory.');
     const data = await res.json();
     state.inventory = data.inventory || [];
     renderHomeInventory();
     renderEquipmentSelector();
   } catch (err) {
     console.error('Failed to load inventory:', err);
+    const retryHtml = `<div class="empty-state"><p>Could not load equipment list. Please check your connection.</p><button type="button" class="btn-secondary btn-sm" style="margin-top:8px;" onclick="loadInventory()">Try Again</button></div>`;
+    if ($('#home-inventory-grid')) $('#home-inventory-grid').innerHTML = retryHtml;
+    if ($('#equipment-selector')) $('#equipment-selector').innerHTML = retryHtml;
   }
 }
 
@@ -178,16 +183,17 @@ function renderEquipmentSelector() {
       const qty = state.selectedItems[item.id] || 0;
       const disabledPlus = qty >= item.availableQty;
       const disabledMinus = qty <= 0;
+      const outOfStock = item.availableQty === 0 && qty === 0;
       return `
-        <div class="equip-item-row ${qty > 0 ? 'selected' : ''}">
+        <div class="equip-item-row ${qty > 0 ? 'selected' : ''} ${outOfStock ? 'out-of-stock' : ''}">
           <div class="equip-info">
             <strong>${escapeHtml(item.name)}</strong>
-            <span>${item.availableQty} available</span>
+            <span>${outOfStock ? 'Out of stock' : `${item.availableQty} available`}</span>
           </div>
           <div class="qty-stepper">
-            <button type="button" class="qty-btn" data-qty-id="${item.id}" data-delta="-1" ${disabledMinus ? 'disabled' : ''}>-</button>
+            <button type="button" class="qty-btn" data-qty-id="${item.id}" data-delta="-1" aria-label="Decrease quantity of ${escapeHtml(item.name)}" ${disabledMinus ? 'disabled' : ''}>-</button>
             <span class="qty-val">${qty}</span>
-            <button type="button" class="qty-btn" data-qty-id="${item.id}" data-delta="1" ${disabledPlus ? 'disabled' : ''}>+</button>
+            <button type="button" class="qty-btn" data-qty-id="${item.id}" data-delta="1" aria-label="Increase quantity of ${escapeHtml(item.name)}" ${disabledPlus ? 'disabled' : ''}>+</button>
           </div>
         </div>
       `;
@@ -198,14 +204,22 @@ function renderEquipmentSelector() {
 // --- Request Form ---
 function setRequestType(type) {
   state.requestType = type;
-  $$('.seg-btn').forEach((b) => b.classList.toggle('active', b.dataset.reqType === type));
+  $$('.seg-btn').forEach((b) => {
+    const active = b.dataset.reqType === type;
+    b.classList.toggle('active', active);
+    b.setAttribute('aria-selected', String(active));
+  });
   $('#borrow-fields').classList.toggle('hidden', type !== 'borrow');
   $('#troubleshoot-fields').classList.toggle('hidden', type !== 'troubleshoot');
 }
 
 function setRequesterRole(role) {
   state.requesterRole = role;
-  $$('.role-pill').forEach((b) => b.classList.toggle('active', b.dataset.role === role));
+  $$('.role-pill').forEach((b) => {
+    const active = b.dataset.role === role;
+    b.classList.toggle('active', active);
+    b.setAttribute('aria-pressed', String(active));
+  });
   const sectionLabel = $('#section-label');
   const sectionInput = $('#section');
   const teacherStar = $('#teacher-req-star');
@@ -213,16 +227,35 @@ function setRequesterRole(role) {
 
   if (role === 'student') {
     sectionLabel.innerHTML = 'Section <span class="req">*</span>';
-    sectionInput.placeholder = '';
+    sectionInput.placeholder = 'e.g. 11-3 STEM';
     teacherStar.classList.remove('hidden');
     teacherInput.required = true;
-    teacherInput.placeholder = '';
+    teacherInput.placeholder = 'e.g. Mr. Dela Cruz';
   } else {
     sectionLabel.innerHTML = 'Department / Faculty <span class="req">*</span>';
-    sectionInput.placeholder = '';
+    sectionInput.placeholder = 'e.g. SHS Faculty';
     teacherStar.classList.add('hidden');
     teacherInput.required = false;
     teacherInput.placeholder = 'Optional';
+  }
+}
+
+function clearFormFieldErrors() {
+  $$('#av-request-form .input-invalid').forEach((el) => {
+    el.classList.remove('input-invalid');
+    el.removeAttribute('aria-invalid');
+  });
+}
+
+function showFormError(message, fieldEl) {
+  const errBox = $('#form-error');
+  errBox.textContent = message;
+  errBox.classList.remove('hidden');
+  if (fieldEl) {
+    fieldEl.classList.add('input-invalid');
+    fieldEl.setAttribute('aria-invalid', 'true');
+    fieldEl.focus({ preventScroll: false });
+    fieldEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 }
 
@@ -230,43 +263,46 @@ async function handleRequestSubmit(e) {
   e.preventDefault();
   const errBox = $('#form-error');
   errBox.classList.add('hidden');
+  clearFormFieldErrors();
 
-  const idNumber = $('#idNumber').value.trim();
-  const section = $('#section').value.trim();
-  const fullName = $('#fullName').value.trim();
-  const teacherInCharge = $('#teacherInCharge').value.trim();
-  const room = $('#room').value.trim();
+  const sectionEl = $('#section');
+  const nameEl = $('#fullName');
+  const teacherEl = $('#teacherInCharge');
+  const roomEl = $('#room');
 
-  if (containsInappropriateText(idNumber, section, fullName, teacherInCharge, room, $('#purpose')?.value, $('#description')?.value)) {
-    errBox.textContent = 'Please enter valid, respectful school information. Inappropriate words are not allowed.';
-    errBox.classList.remove('hidden');
-    return;
-  }
-  if (state.requesterRole === 'student' && !/^\d{2,4}-\d{3,6}$/.test(idNumber)) {
-    errBox.textContent = 'Invalid Student ID format. Use XX-XXXX (e.g., 16-2116).';
-    errBox.classList.remove('hidden');
-    return;
-  }
-  if (state.requesterRole === 'teacher' && !/^(T-)?\d{2,4}(-\d{3,6})?$/i.test(idNumber)) {
-    errBox.textContent = 'Invalid Faculty ID format (e.g., T-0412 or 16-2116).';
-    errBox.classList.remove('hidden');
+  const section = sectionEl.value.trim();
+  const fullName = nameEl.value.trim();
+  const teacherInCharge = teacherEl.value.trim();
+  const room = roomEl.value.trim();
+
+  if (containsInappropriateText(section, fullName, teacherInCharge, room, $('#purpose')?.value, $('#description')?.value)) {
+    showFormError('Please enter valid, respectful school information. Inappropriate words are not allowed.');
     return;
   }
   if (state.requesterRole === 'student' && !/^(7|8|9|10|11|12)\s*[-–]\s*[A-Za-z0-9.\s]{1,20}$/.test(section)) {
-    errBox.textContent = 'Invalid Section format. Use Grade-Section (e.g., 12-2 or 11-STEM).';
-    errBox.classList.remove('hidden');
+    showFormError('Invalid Section format. Use Grade-Section (e.g., 11-3 STEM).', sectionEl);
+    return;
+  }
+  if (state.requesterRole === 'teacher' && !section) {
+    showFormError('Please enter your Department / Faculty.', sectionEl);
     return;
   }
   if (!/^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ\s'.-]{2,}$/.test(fullName) || fullName.split(/\s+/).length < 2) {
-    errBox.textContent = 'Please enter your real Full Name (First and Last name, letters only).';
-    errBox.classList.remove('hidden');
+    showFormError('Please enter your real Full Name (First and Last name, letters only).', nameEl);
+    return;
+  }
+  if (state.requesterRole === 'student' && !teacherInCharge) {
+    showFormError('Please enter the Teacher-in-Charge.', teacherEl);
+    return;
+  }
+  if (!room) {
+    showFormError('Please enter the Room or Location.', roomEl);
     return;
   }
 
   const payload = {
     type: state.requestType,
     requesterRole: state.requesterRole,
-    idNumber,
     section,
     fullName,
     teacherInCharge,
@@ -280,10 +316,18 @@ async function handleRequestSubmit(e) {
         const inv = state.inventory.find((i) => i.id === id);
         return { id, name: inv ? inv.name : id, qty };
       });
+    if (items.length === 0) {
+      showFormError('Please select at least 1 piece of equipment to borrow.');
+      return;
+    }
     payload.items = items;
     payload.returnTime = $('#returnTime').value.trim();
     payload.purpose = $('#purpose').value.trim();
   } else {
+    if (!state.selectedIssue) {
+      showFormError('Please select a TV / AV Issue Type.');
+      return;
+    }
     payload.issueType = state.selectedIssue;
     payload.urgency = state.urgency;
     payload.description = $('#description').value.trim();
@@ -308,7 +352,7 @@ async function handleRequestSubmit(e) {
     saveMyTicket(data.request);
     renderSavedTicketsBar();
     $('#success-ticket-code').textContent = data.request.ticketCode;
-    $('#success-summary').textContent = `${data.request.fullName} (${data.request.idNumber} • ${data.request.section}) — ${data.request.room}`;
+    $('#success-summary').textContent = `${data.request.fullName} (${data.request.section}) — ${data.request.room}`;
 
     $('#av-request-form').reset();
     state.selectedItems = {};
@@ -336,14 +380,23 @@ async function runTrackSearch(query) {
   state.lastTrackQuery = q;
   const param = q.toUpperCase().startsWith('AV-')
     ? `code=${encodeURIComponent(q)}`
-    : `idNumber=${encodeURIComponent(q)}`;
+    : `name=${encodeURIComponent(q)}`;
+
+  const resultsEl = $('#track-results');
+  const searchBtn = $('#track-search-btn');
+  if (searchBtn) searchBtn.disabled = true;
+  resultsEl.innerHTML = `<div class="empty-state"><p>Searching for requests...</p></div>`;
 
   try {
     const res = await fetch(`/api/requests/lookup?${param}`);
     const data = await res.json();
-    renderRequestList($('#track-results'), data.requests || [], false);
+    if (!res.ok) throw new Error(data.error || 'Could not search requests.');
+    renderRequestList(resultsEl, data.requests || [], false);
   } catch (err) {
     console.error(err);
+    resultsEl.innerHTML = `<div class="empty-state"><p>${escapeHtml(err.message || 'Network error while searching.')}</p><button type="button" class="btn-secondary btn-sm" style="margin-top:8px;" onclick="runTrackSearch(state.lastTrackQuery)">Try Again</button></div>`;
+  } finally {
+    if (searchBtn) searchBtn.disabled = false;
   }
 }
 
@@ -380,7 +433,7 @@ function renderRequestList(container, list, isAdminView) {
 
           <div class="req-meta-grid">
             <div class="req-meta-item"><span>Name</span><strong>${escapeHtml(req.fullName)}</strong></div>
-            <div class="req-meta-item"><span>ID No. &amp; Section</span><strong>${escapeHtml(req.idNumber)} &bull; ${escapeHtml(req.section)}</strong></div>
+            <div class="req-meta-item"><span>Section</span><strong>${escapeHtml(req.section)}</strong></div>
             <div class="req-meta-item"><span>Teacher-in-Charge</span><strong>${escapeHtml(req.teacherInCharge || 'N/A')}</strong></div>
             <div class="req-meta-item"><span>Room / Location</span><strong>${escapeHtml(req.room)}</strong></div>
           </div>
@@ -429,7 +482,12 @@ function buildAdminActions(req) {
 // --- Admin Panel ---
 async function verifyAdminPin(pin) {
   const errBox = $('#admin-login-error');
+  const loginBtn = $('#admin-login-btn');
   errBox.classList.add('hidden');
+  if (loginBtn) {
+    loginBtn.disabled = true;
+    loginBtn.textContent = 'Unlocking...';
+  }
 
   try {
     const res = await fetch('/api/admin/verify', {
@@ -438,7 +496,8 @@ async function verifyAdminPin(pin) {
       body: JSON.stringify({ pin })
     });
     if (!res.ok) {
-      throw new Error('Incorrect PIN. Default AV Tech PIN is 1970.');
+      const data = await res.json().catch(() => ({}));
+      throw new Error(data.error || 'Incorrect PIN. Contact ATecHS officers for access.');
     }
     state.adminPin = pin;
     sessionStorage.setItem('aths_av_pin', pin);
@@ -449,11 +508,18 @@ async function verifyAdminPin(pin) {
   } catch (err) {
     errBox.textContent = err.message;
     errBox.classList.remove('hidden');
+  } finally {
+    if (loginBtn) {
+      loginBtn.disabled = false;
+      loginBtn.textContent = 'Unlock Panel';
+    }
   }
 }
 
 async function loadAdminData() {
   if (!state.adminPin) return;
+  const errBox = $('#admin-requests-error');
+  if (errBox) errBox.classList.add('hidden');
   try {
     const res = await fetch('/api/requests', {
       headers: { 'x-admin-pin': state.adminPin }
@@ -462,6 +528,7 @@ async function loadAdminData() {
       logoutAdmin();
       return;
     }
+    if (!res.ok) throw new Error('Could not load admin queue.');
     const data = await res.json();
     state.adminRequests = data.requests || [];
     state.inventory = data.inventory || [];
@@ -475,18 +542,26 @@ async function loadAdminData() {
     renderAdminInventory();
   } catch (err) {
     console.error(err);
+    if (errBox) {
+      errBox.textContent = err.message || 'Network error loading requests.';
+      errBox.classList.remove('hidden');
+    }
   }
 }
 
 function renderFilteredAdminRequests() {
   const f = state.adminFilter;
+  const q = ($('#admin-queue-search')?.value || '').trim().toLowerCase();
   const filtered = state.adminRequests.filter((r) => {
-    if (f === 'all') return true;
-    if (f === 'pending') return r.status === 'pending';
-    if (f === 'borrow') return r.type === 'borrow';
-    if (f === 'troubleshoot') return r.type === 'troubleshoot';
-    if (f === 'active') return ['approved', 'ready_pickup', 'borrowed', 'in_progress'].includes(r.status);
-    if (f === 'completed') return ['returned', 'resolved', 'declined'].includes(r.status);
+    if (f === 'pending' && r.status !== 'pending') return false;
+    if (f === 'borrow' && r.type !== 'borrow') return false;
+    if (f === 'troubleshoot' && r.type !== 'troubleshoot') return false;
+    if (f === 'active' && !['approved', 'ready_pickup', 'borrowed', 'in_progress'].includes(r.status)) return false;
+    if (f === 'completed' && !['returned', 'resolved', 'declined'].includes(r.status)) return false;
+    if (q) {
+      const hay = `${r.ticketCode} ${r.fullName} ${r.section} ${r.room} ${r.teacherInCharge || ''}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
     return true;
   });
   renderRequestList($('#admin-requests-list'), filtered, true);
@@ -512,9 +587,9 @@ function renderAdminInventory() {
         </div>
 
         <div class="inv-qty-controls">
-          <button type="button" class="qty-btn" data-inv-delta="-1" ${item.totalQty <= 0 ? 'disabled' : ''}>-</button>
+          <button type="button" class="qty-btn" data-inv-delta="-1" aria-label="Decrease total for ${escapeHtml(item.name)}" ${item.totalQty <= 0 ? 'disabled' : ''}>-</button>
           <input type="number" class="inv-qty-input" min="0" max="999" value="${item.totalQty}" aria-label="Daily total for ${escapeHtml(item.name)}" />
-          <button type="button" class="qty-btn" data-inv-delta="1">+</button>
+          <button type="button" class="qty-btn" data-inv-delta="1" aria-label="Increase total for ${escapeHtml(item.name)}">+</button>
           <button type="button" class="action-chip action-approve" data-inv-save="1" style="margin-left:auto;">Save</button>
         </div>
       </div>
@@ -548,11 +623,13 @@ async function saveInventoryQty(id, totalQty) {
 async function addInventoryItem(e) {
   e.preventDefault();
   const errBox = $('#inventory-error');
+  const submitBtn = e.target.querySelector('button[type="submit"]');
   errBox.classList.add('hidden');
   const name = $('#new-item-name').value.trim();
   const category = $('#new-item-category').value;
   const totalQty = Number($('#new-item-qty').value);
 
+  if (submitBtn) submitBtn.disabled = true;
   try {
     const res = await fetch('/api/inventory', {
       method: 'POST',
@@ -571,11 +648,24 @@ async function addInventoryItem(e) {
   } catch (err) {
     errBox.textContent = err.message;
     errBox.classList.remove('hidden');
+  } finally {
+    if (submitBtn) submitBtn.disabled = false;
   }
 }
 
-async function removeInventoryItem(id) {
-  if (!confirm('Remove this equipment item from the list?')) return;
+async function removeInventoryItem(id, btn) {
+  if (btn && !btn.dataset.confirming) {
+    btn.dataset.confirming = '1';
+    const orig = btn.textContent;
+    btn.textContent = 'Confirm?';
+    setTimeout(() => {
+      if (btn.isConnected && btn.dataset.confirming) {
+        delete btn.dataset.confirming;
+        btn.textContent = orig;
+      }
+    }, 3000);
+    return;
+  }
   const errBox = $('#inventory-error');
   errBox.classList.add('hidden');
   try {
@@ -601,31 +691,93 @@ function logoutAdmin() {
   $('#admin-pin-input').value = '';
 }
 
-async function updateRequestStatus(id, status) {
-  let assignedTech;
-  if (status === 'ready_pickup' || status === 'borrowed' || status === 'in_progress') {
-    assignedTech = prompt('Enter AV Technician Name (optional):', 'ATecHS AV Tech') ?? '';
-  }
-  await fetch(`/api/requests/${id}`, {
-    method: 'PATCH',
-    headers: {
-      'Content-Type': 'application/json',
-      'x-admin-pin': state.adminPin
-    },
-    body: JSON.stringify({ status, assignedTech })
-  });
-  loadAdminData();
-  loadInventory();
+let pendingAdminAction = null;
+
+function openAdminActionModal(id, status) {
+  const req = state.adminRequests.find((r) => r.id === id);
+  pendingAdminAction = { id, status };
+  $('#admin-modal-title').textContent = `${req ? req.ticketCode + ' — ' : ''}${formatStatus(status)}`;
+  $('#admin-tech-name').value = req?.assignedTech || 'ATecHS AV Tech';
+  $('#admin-tech-notes').value = req?.techNotes || '';
+  $('#admin-action-modal').classList.remove('hidden');
+  $('#admin-tech-name').focus();
 }
 
-async function deleteRequest(id) {
-  if (!confirm('Delete this request record?')) return;
-  await fetch(`/api/requests/${id}`, {
-    method: 'DELETE',
-    headers: { 'x-admin-pin': state.adminPin }
-  });
-  loadAdminData();
-  loadInventory();
+function closeAdminActionModal() {
+  pendingAdminAction = null;
+  $('#admin-action-modal').classList.add('hidden');
+}
+
+async function submitRequestStatus(id, status, assignedTech, techNotes) {
+  const errBox = $('#admin-requests-error');
+  if (errBox) errBox.classList.add('hidden');
+  try {
+    const res = await fetch(`/api/requests/${id}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-admin-pin': state.adminPin
+      },
+      body: JSON.stringify({ status, assignedTech, techNotes })
+    });
+    if (res.status === 401) {
+      logoutAdmin();
+      return;
+    }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Could not update request status.');
+    loadAdminData();
+    loadInventory();
+  } catch (err) {
+    if (errBox) {
+      errBox.textContent = err.message || 'Network error updating request.';
+      errBox.classList.remove('hidden');
+    }
+  }
+}
+
+function updateRequestStatus(id, status) {
+  if (status === 'ready_pickup' || status === 'borrowed' || status === 'in_progress') {
+    openAdminActionModal(id, status);
+    return;
+  }
+  submitRequestStatus(id, status);
+}
+
+async function deleteRequest(id, btn) {
+  if (btn && !btn.dataset.confirming) {
+    btn.dataset.confirming = '1';
+    const orig = btn.textContent;
+    btn.textContent = 'Confirm Delete?';
+    setTimeout(() => {
+      if (btn.isConnected && btn.dataset.confirming) {
+        delete btn.dataset.confirming;
+        btn.textContent = orig;
+      }
+    }, 3000);
+    return;
+  }
+  const errBox = $('#admin-requests-error');
+  if (errBox) errBox.classList.add('hidden');
+  try {
+    const res = await fetch(`/api/requests/${id}`, {
+      method: 'DELETE',
+      headers: { 'x-admin-pin': state.adminPin }
+    });
+    if (res.status === 401) {
+      logoutAdmin();
+      return;
+    }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Could not delete request.');
+    loadAdminData();
+    loadInventory();
+  } catch (err) {
+    if (errBox) {
+      errBox.textContent = err.message || 'Network error deleting request.';
+      errBox.classList.remove('hidden');
+    }
+  }
 }
 
 // --- QR Code Generator ---
@@ -695,7 +847,11 @@ document.addEventListener('DOMContentLoaded', () => {
   $$('.urgency-pill').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.urgency = btn.dataset.urgency;
-      $$('.urgency-pill').forEach((b) => b.classList.toggle('active', b === btn));
+      $$('.urgency-pill').forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
     });
   });
 
@@ -704,7 +860,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const btn = e.target.closest('.chip-btn');
     if (!btn) return;
     state.selectedIssue = btn.dataset.issue;
-    $$('#issue-chips .chip-btn').forEach((b) => b.classList.toggle('active', b === btn));
+    $$('#issue-chips .chip-btn').forEach((b) => {
+      const active = b === btn;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
   });
 
   // Equipment stepper
@@ -720,6 +880,12 @@ document.addEventListener('DOMContentLoaded', () => {
     renderEquipmentSelector();
   });
 
+  $('#av-request-form').addEventListener('input', (e) => {
+    if (e.target.classList?.contains('input-invalid')) {
+      e.target.classList.remove('input-invalid');
+      e.target.removeAttribute('aria-invalid');
+    }
+  });
   $('#av-request-form').addEventListener('submit', handleRequestSubmit);
 
   $('#submit-another-btn').addEventListener('click', () => {
@@ -765,9 +931,35 @@ document.addEventListener('DOMContentLoaded', () => {
   $$('.filter-pill').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.adminFilter = btn.dataset.filter;
-      $$('.filter-pill').forEach((b) => b.classList.toggle('active', b === btn));
+      $$('.filter-pill').forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
       renderFilteredAdminRequests();
     });
+  });
+
+  $('#admin-queue-search')?.addEventListener('input', renderFilteredAdminRequests);
+
+  $('#admin-modal-close')?.addEventListener('click', closeAdminActionModal);
+  $('#admin-modal-cancel')?.addEventListener('click', closeAdminActionModal);
+  $('#admin-action-modal')?.addEventListener('click', (e) => {
+    if (e.target.id === 'admin-action-modal') closeAdminActionModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !$('#admin-action-modal')?.classList.contains('hidden')) {
+      closeAdminActionModal();
+    }
+  });
+  $('#admin-action-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!pendingAdminAction) return;
+    const { id, status } = pendingAdminAction;
+    const assignedTech = $('#admin-tech-name').value.trim();
+    const techNotes = $('#admin-tech-notes').value.trim();
+    closeAdminActionModal();
+    await submitRequestStatus(id, status, assignedTech, techNotes);
   });
 
   $('#admin-requests-list').addEventListener('click', (e) => {
@@ -777,7 +969,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const statusBtn = e.target.closest('[data-status]');
     const delBtn = e.target.closest('[data-delete]');
     if (statusBtn) updateRequestStatus(id, statusBtn.dataset.status);
-    if (delBtn) deleteRequest(id);
+    if (delBtn) deleteRequest(id, delBtn);
   });
 
   // Inventory controls
@@ -798,7 +990,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } else if (saveBtn) {
       saveInventoryQty(id, Number(input.value));
     } else if (removeBtn) {
-      removeInventoryItem(id);
+      removeInventoryItem(id, removeBtn);
     }
   });
 

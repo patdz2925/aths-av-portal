@@ -1,4 +1,4 @@
-:root {
+﻿:root {
   --bg-top: #dce6ff;
   --bg-mid: #f2f5ff;
   --bg-bottom: #ffffff;
@@ -1138,5 +1138,97 @@ input:focus, textarea:focus, select:focus {
     width: 440px;
     box-shadow: none;
     border: 2px solid #cbd9ff;
+  }
+}
+
+
+/* Hardening & Admin Modal Additions */
+input[type="search"] {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(37, 87, 246, 0.16);
+  background: rgba(255, 255, 255, 0.94);
+  font-family: inherit;
+  font-size: 16px;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+input.input-invalid, textarea.input-invalid, select.input-invalid {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.18);
+}
+.btn-primary:disabled, .btn-secondary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+button:focus-visible {
+  outline: 2px solid var(--royal);
+  outline-offset: 2px;
+}
+.equip-item-row.out-of-stock {
+  opacity: 0.72;
+}
+.equip-info, .req-meta-item, .request-card {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.admin-queue-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.admin-queue-toolbar .filter-pills-row {
+  margin-bottom: 0;
+}
+.admin-queue-search {
+  width: 100%;
+  max-width: 280px;
+}
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(15, 23, 42, 0.42);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.modal-card {
+  width: 100%;
+  max-width: 440px;
+  background: #ffffff;
+  border: 1px solid rgba(37, 87, 246, 0.14);
+  border-radius: var(--radius-xl);
+  padding: 22px;
+  box-shadow: var(--shadow-soft);
+}
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.modal-header h3 {
+  font-size: 18px;
+  font-weight: 800;
+}
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 14px;
+}
+@media print {
+  .qr-controls-card {
+    display: none !important;
   }
 }

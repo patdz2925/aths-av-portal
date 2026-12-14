@@ -6,7 +6,7 @@ const QRCode = require('qrcode');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const ADMIN_PIN = process.env.ADMIN_PIN || '1970';
+const ADMIN_PIN = process.env.ADMIN_PIN;
 const DATA_DIR = path.join(__dirname, 'data');
 const DB_PATH = path.join(DATA_DIR, 'db.json');
 
@@ -63,7 +63,6 @@ const DEFAULT_DB = {
       ticketCode: 'AV-1001',
       type: 'borrow',
       requesterRole: 'student',
-      idNumber: '16-2116',
       section: '12-2',
       fullName: 'Sample Student',
       teacherInCharge: 'Mr. Dela Cruz',
@@ -85,7 +84,6 @@ const DEFAULT_DB = {
       ticketCode: 'AV-1002',
       type: 'troubleshoot',
       requesterRole: 'teacher',
-      idNumber: 'T-0412',
       section: 'SHS Faculty',
       fullName: 'Ms. Santos',
       teacherInCharge: 'Ms. Santos',
@@ -125,6 +123,7 @@ function writeDb(data) {
 }
 
 function isAdmin(req) {
+  if (!ADMIN_PIN) return false;
   const pin = req.headers['x-admin-pin'] || req.query.pin;
   return pin === ADMIN_PIN;
 }
@@ -211,26 +210,29 @@ app.get('/api/inventory', (_req, res) => {
 });
 
 app.post('/api/admin/verify', (req, res) => {
+  if (!ADMIN_PIN) {
+    return res.status(503).json({ ok: false, error: 'Admin PIN is not configured on the server.' });
+  }
   const { pin } = req.body || {};
   if (pin === ADMIN_PIN) {
     return res.json({ ok: true });
   }
-  return res.status(401).json({ ok: false, error: 'Invalid AV Technician PIN.' });
+  return res.status(401).json({ ok: false, error: 'Incorrect PIN. Contact ATecHS officers for access.' });
 });
 
 app.get('/api/requests/lookup', (req, res) => {
   const code = String(req.query.code || '').trim().toUpperCase();
-  const idNumber = String(req.query.idNumber || '').trim().toUpperCase();
+  const name = String(req.query.name || '').trim().toLowerCase();
 
-  if (!code && !idNumber) {
-    return res.status(400).json({ error: 'Provide a Ticket Code or ID Number to look up.' });
+  if (!code && !name) {
+    return res.status(400).json({ error: 'Provide a Ticket Code or Full Name to look up.' });
   }
 
   const db = readDb();
   const matches = db.requests
     .filter((r) => {
       if (code && r.ticketCode.toUpperCase() === code) return true;
-      if (idNumber && r.idNumber.toUpperCase() === idNumber) return true;
+      if (name && String(r.fullName || '').toLowerCase().includes(name)) return true;
       return false;
     })
     .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
@@ -242,7 +244,6 @@ app.post('/api/requests', (req, res) => {
   const body = req.body || {};
   const type = body.type === 'troubleshoot' ? 'troubleshoot' : body.type === 'borrow' ? 'borrow' : null;
   const requesterRole = body.requesterRole === 'teacher' ? 'teacher' : 'student';
-  const idNumber = String(body.idNumber || '').trim();
   const section = String(body.section || '').trim();
   const fullName = String(body.fullName || '').trim();
   const teacherInCharge = String(body.teacherInCharge || '').trim();
@@ -251,25 +252,16 @@ app.post('/api/requests', (req, res) => {
   if (!type) {
     return res.status(400).json({ error: 'Request type must be borrow or troubleshoot.' });
   }
-  if (containsInappropriateText(idNumber, section, fullName, teacherInCharge, room, body.purpose, body.description)) {
+  if (containsInappropriateText(section, fullName, teacherInCharge, room, body.purpose, body.description)) {
     return res.status(400).json({ error: 'Please enter valid, respectful school information. Inappropriate words are not allowed.' });
-  }
-  if (!idNumber) {
-    return res.status(400).json({ error: 'ID Number is required (e.g., 16-2116).' });
-  }
-  if (requesterRole === 'student' && !/^\d{2,4}-\d{3,6}$/.test(idNumber)) {
-    return res.status(400).json({ error: 'Invalid Student ID format. Use XX-XXXX (e.g., 16-2116).' });
-  }
-  if (requesterRole === 'teacher' && !/^(T-)?\d{2,4}(-\d{3,6})?$/i.test(idNumber)) {
-    return res.status(400).json({ error: 'Invalid Faculty ID format (e.g., T-0412 or 16-2116).' });
   }
   if (!section) {
     return res.status(400).json({
-      error: requesterRole === 'student' ? 'Section is required (e.g., 12-2).' : 'Department / Faculty is required.'
+      error: requesterRole === 'student' ? 'Section is required (e.g., 11-3 STEM).' : 'Department / Faculty is required.'
     });
   }
   if (requesterRole === 'student' && !/^(7|8|9|10|11|12)\s*[-–]\s*[A-Za-z0-9.\s]{1,20}$/.test(section)) {
-    return res.status(400).json({ error: 'Invalid Section format. Use Grade-Section (e.g., 12-2 or 11-STEM).' });
+    return res.status(400).json({ error: 'Invalid Section format. Use Grade-Section (e.g., 11-3 STEM).' });
   }
   if (!fullName || !/^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ\s'.-]{2,}$/.test(fullName) || fullName.split(/\s+/).length < 2) {
     return res.status(400).json({ error: 'Please enter your real Full Name (First and Last name, letters only).' });
@@ -291,7 +283,6 @@ app.post('/api/requests', (req, res) => {
     ticketCode,
     type,
     requesterRole,
-    idNumber,
     section,
     fullName,
     teacherInCharge: teacherInCharge || (requesterRole === 'teacher' ? fullName : ''),

@@ -1,37 +1,36 @@
 ---
 name: ATHS AV Technician Portal
-description: Crisp frosted-glass utility surfaces over an airy royal-blue sky for rapid classroom AV requests and technician dispatch.
+description: Flat, practical school-utility surfaces with crisp 1px borders for rapid classroom AV requests and technician dispatch.
 colors:
   aths-royal: "#2557f6"
   aths-royal-dark: "#1942cc"
   royal-soft: "#e7eeff"
   royal-tint: "#cbd9ff"
-  periwinkle-mist: "#dce6ff"
-  ice-wash: "#f2f5ff"
+  surface-canvas: "#f8fafc"
+  surface-subtle: "#f1f5f9"
   pure-canvas: "#ffffff"
+  border-subtle: "#e2e8f0"
   midnight-ink: "#0f172a"
   slate-muted: "#64748b"
-  glass-surface: "rgba(255, 255, 255, 0.84)"
-  glass-border: "rgba(255, 255, 255, 0.9)"
   emerald-ok: "#10b981"
   amber-warn: "#f59e0b"
   coral-danger: "#ef4444"
 typography:
   display:
     fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
-    fontSize: "40px"
-    fontWeight: 800
-    lineHeight: 1.12
+    fontSize: "36px"
+    fontWeight: 700
+    lineHeight: 1.15
     letterSpacing: "-0.02em"
   headline:
     fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
     fontSize: "22px"
-    fontWeight: 800
+    fontWeight: 700
     lineHeight: 1.2
   title:
     fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
     fontSize: "18px"
-    fontWeight: 800
+    fontWeight: 700
     lineHeight: 1.25
   body:
     fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
@@ -45,10 +44,9 @@ typography:
     lineHeight: 1.2
     letterSpacing: "0.02em"
 rounded:
-  md: "14px"
-  lg: "20px"
-  xl: "26px"
-  pill: "999px"
+  input: "8px"
+  card: "10px"
+  badge: "999px"
 spacing:
   xs: "6px"
   sm: "10px"
@@ -59,64 +57,63 @@ components:
   button-primary:
     backgroundColor: "{colors.aths-royal}"
     textColor: "{colors.pure-canvas}"
-    rounded: "{rounded.pill}"
-    padding: "13px 22px"
+    rounded: "{rounded.input}"
+    padding: "12px 20px"
   button-primary-hover:
     backgroundColor: "{colors.aths-royal-dark}"
   button-secondary:
     backgroundColor: "{colors.pure-canvas}"
     textColor: "{colors.midnight-ink}"
-    rounded: "{rounded.pill}"
-    padding: "13px 22px"
-  glass-card:
-    backgroundColor: "{colors.glass-surface}"
+    rounded: "{rounded.input}"
+    padding: "12px 20px"
+  utility-card:
+    backgroundColor: "{colors.pure-canvas}"
     textColor: "{colors.midnight-ink}"
-    rounded: "{rounded.xl}"
+    rounded: "{rounded.card}"
     padding: "20px"
   request-card:
     backgroundColor: "{colors.pure-canvas}"
     textColor: "{colors.midnight-ink}"
-    rounded: "{rounded.lg}"
+    rounded: "{rounded.card}"
     padding: "16px"
   text-input:
     backgroundColor: "{colors.pure-canvas}"
     textColor: "{colors.midnight-ink}"
-    rounded: "{rounded.md}"
-    padding: "12px 14px"
+    rounded: "{rounded.input}"
+    padding: "11px 14px"
 ---
 
 # Design System: ATHS AV Technician Portal
 
 ## Overview
-**Creative North Star: "The Glass Tech Desk"**
+**Creative North Star: "The Campus Utility Desk"**
 
-The ATHS AV Technician Portal feels like a calm, sunlit service counter built for speed between classes. Translucent frosted-glass containers float over a cool Periwinkle Mist sky, keeping focus on clear actions, live gear counts, and scannable ticket cards without visual noise.
+The ATHS AV Technician Portal is a flat, practical school-utility tool built for speed between classes. Plain white cards sit on a clean slate-tinted canvas (`#f8fafc`), separated by crisp `1px` borders (`#e2e8f0`) with zero backdrop blur, zero gradient sky, zero blurred orbs, and zero tinted shadows.
 
-Every surface favors immediate legibility on a phone screen: generous rounded corners, soft royal-tinted ambient shadows, and crisp pill controls guide students, teachers, and student technicians through requests in seconds. It explicitly rejects dark-mode clutter and harsh, sharp-edged administrative tables.
+Every surface prioritizes fast reading and reliable tapping on a phone screen: consistent `10px` card corners, `8px` inputs and buttons, and pill-shaped (`999px`) status badges that stand out at a glance. The ATHS × ATecHS Society logos anchor the header and printable QR poster without decorative clutter.
 
 **Key Characteristics:**
-- Airy three-stop sky gradient (`#dce6ff` to `#f2f5ff` to `#ffffff`) anchored by soft blurred background orbs
-- Frosted glass cards (`rgba(255, 255, 255, 0.84)` with `18px` backdrop blur) and crisp white nested ticket cards
+- Flat, plain `#f8fafc` canvas with solid `#ffffff` cards and `1px solid #e2e8f0` structural borders
+- Zero backdrop blur, zero background gradients, zero ambient orbs, and zero drop shadows
 - High-contrast ATHS Royal Blue (`#2557f6`) reserved for primary CTAs, active navigation, and ticket codes
-- Tactile pill-shaped (`999px`) buttons, segmented controls, filter chips, and status badges
+- Restrained geometry: `10px` cards, `8px` inputs and buttons, and `999px` pills reserved exclusively for status badges
 
 ## Colors
-An airy, high-clarity palette built around ATHS Royal Blue on cool periwinkle and pure white surfaces.
+A clean, high-clarity school-utility palette anchored by ATHS Royal Blue on plain neutral surfaces.
 
 ### Primary
-- **ATHS Royal Blue** (`#2557f6`): Primary buttons, active navigation pills, ticket codes, focus borders, and primary icon circles.
+- **ATHS Royal Blue** (`#2557f6`): Primary buttons, active navigation tabs, ticket codes, focus borders, and primary icon accents.
 - **ATHS Royal Dark** (`#1942cc`): Hover state for primary buttons and high-contrast text on `royal-soft` containers.
-- **Royal Soft** (`#e7eeff`): Tinted pill badges, segmented control tracks, and soft icon circle backgrounds.
-- **Royal Tint** (`#cbd9ff`): Print-poster borders and subtle royal gradient highlights.
+- **Royal Soft** (`#e7eeff`): Tinted info callouts, segmented control tracks, and soft icon backgrounds.
+- **Royal Tint** (`#cbd9ff`): Print-poster borders and subtle selection borders.
 
 ### Neutral
-- **Periwinkle Mist** (`#dce6ff`): Top stop of the fixed viewport sky gradient and tinted metric cards.
-- **Ice Wash** (`#f2f5ff`): Mid-stop of the fixed viewport background gradient.
-- **Pure Canvas** (`#ffffff`): Secondary buttons, ticket cards, inventory chips, form inputs, and printable QR poster.
-- **Midnight Ink** (`#0f172a`): Primary headings, body copy, form labels, and active mobile bottom navigation pill.
+- **Surface Canvas** (`#f8fafc`): Plain flat viewport background (no gradient sky or orbs).
+- **Surface Subtle** (`#f1f5f9`): Secondary table headers, muted detail boxes, and inactive track surfaces.
+- **Pure Canvas** (`#ffffff`): Cards, secondary buttons, form inputs, and printable QR poster.
+- **Border Subtle** (`#e2e8f0`): Standard `1px` structural border for cards, dividers, and inputs.
+- **Midnight Ink** (`#0f172a`): Primary headings, body copy, form labels, and active mobile bottom navigation item.
 - **Slate Muted** (`#64748b`): Subtitles, helper copy, inactive navigation text, and metadata labels.
-- **Glass Surface** (`rgba(255, 255, 255, 0.84)`): Primary frosted-glass shell cards (header, form cards, section cards).
-- **Glass Border** (`rgba(255, 255, 255, 0.9)`): Specular edge highlight around glass and metric cards.
 
 ### Semantic Status
 - **Emerald OK** (`#10b981`): Completed/returned/resolved actions and healthy availability indicators.
@@ -127,58 +124,53 @@ An airy, high-clarity palette built around ATHS Royal Blue on cool periwinkle an
 **The Royal Action Rule.** Reserve solid ATHS Royal Blue (`#2557f6`) strictly for primary actions, active tab/chip states, and ticket identifiers so the eye immediately finds what to tap next.
 
 ## Typography
-**Display / Body / Label Fonts:** `Plus Jakarta Sans`, falling back to `-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif`. One geometric sans-serif family handles the entire portal, relying on bold weight jumps (`700`–`800`) and tight display tracking rather than font mixing.
+**Display / Body / Label Fonts:** `Plus Jakarta Sans`, falling back to `-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif`. One geometric sans-serif family handles the entire portal, using only weights `400`, `500`, and `700` (no `800`).
 
 ### Hierarchy
-- **Display** (`800`, `32px` mobile / `40px` ≥640px, `1.12` line-height, `-0.02em` tracking): Home hero headline only.
-- **Headline** (`800`, `22px`, `1.2` line-height): Form headers, Admin top bar, Admin login title, and QR poster heading.
-- **Title** (`800`, `16px`–`18px`, `1.25` line-height): Header app title (`16px`) and section/feature card headings (`18px`).
+- **Display** (`700`, `30px` mobile / `36px` ≥640px, `1.15` line-height, `-0.02em` tracking): Home hero headline only.
+- **Headline** (`700`, `22px`, `1.2` line-height): Form headers, Admin top bar, Admin login title, and QR poster heading.
+- **Title** (`700`, `16px`–`18px`, `1.25` line-height): Header app title (`16px`) and section/feature card headings (`18px`).
 - **Body** (`400`–`500`, `14px`–`15px`, `1.55` line-height): Hero subtitle (`15px`), form inputs (`14px`), and ticket/description copy (`13px`–`14px`).
-- **Label** (`700`–`800`, `11px`–`12px`, `1.2` line-height, `0.02em`–`0.03em` tracking): Uppercase school kicker (`11px`), field labels (`12px`), status badges (`11px`), and metadata keys (`11px`).
+- **Label** (`700`, `11px`–`12px`, `1.2` line-height, `0.02em`–`0.03em` tracking): Uppercase school kicker (`11px`), field labels (`12px`), status badges (`11px`), and metadata keys (`11px`).
 
 ## Layout
 Single-column mobile-first flow centered inside a `1120px` max-width `.app-shell` (`14px 16px 106px` padding on mobile to clear the floating bottom bar; `20px 24px 48px` at `≥960px`). Forms cap at `720px` width.
 
-- **Breakpoints:** `640px` expands hero headings (`40px`), 2-column form fields, 2-column action/equipment grids, and 4-column admin stats; `960px` swaps the floating mobile bottom nav for the inline desktop pill nav and enables 2-column hero and QR layouts.
-- **Spacing Rhythm:** `10px`–`14px` gaps inside grids and forms, `18px`–`20px` vertical spacing between major sections, and `16px`–`22px` internal card padding.
+- **Breakpoints:** `640px` expands hero headings (`36px`), 2-column form fields, 2-column action/equipment grids, and 4-column admin stats; `960px` swaps the mobile bottom nav for the inline desktop nav and enables 2-column hero and QR layouts.
+- **Admin Queue Density:** The Admin queue may use compact rows or tables for rapid scanning of tickets, rooms, and return times.
+- **Spacing Rhythm:** `10px`–`14px` gaps inside grids and forms, `18px`–`20px` vertical spacing between major sections, and `16px`–`20px` internal card padding.
 
 ## Elevation & Depth
-Frosted glass layering paired with soft royal-blue-tinted ambient shadows (`rgba(37, 87, 246, 0.08)`–`0.28`) creates depth without heavy dark drop shadows.
-
-**Shadow Vocabulary:**
-- **Ambient Soft** (`0 14px 36px rgba(37, 87, 246, 0.08)`): Glass cards, metric cards, and feature action cards.
-- **Primary Button Lift** (`0 10px 24px rgba(37, 87, 246, 0.28)`): Primary CTA buttons to separate them from the glass plane.
-- **Subtle Ticket Lift** (`0 6px 18px rgba(15, 23, 42, 0.04)`): Nested white ticket cards inside glass sections.
-- **Floating Nav** (`0 14px 32px rgba(20, 40, 120, 0.18)`): Fixed mobile bottom navigation pill.
+Flat tonal layering with **no shadows** and **no backdrop blur**. Hierarchy comes from `#ffffff` cards resting on `#f8fafc` canvas, separated by `1px solid #e2e8f0` borders.
 
 ### Named Rules
-**The Tinted Shadow Rule.** Never use pure black `rgba(0, 0, 0, ...)` drop shadows on portal cards; always tint ambient shadows with royal blue (`rgba(37, 87, 246, ...)` or `rgba(15, 23, 42, 0.04)`) so surfaces feel luminous.
+**The Flat Boundary Rule.** Rely on `1px solid #e2e8f0` borders and surface contrast (`#ffffff` on `#f8fafc`) instead of drop shadows or blur effects.
 
 ## Shapes
-Generous nested radii keep the interface approachable and cohesive across every breakpoint:
-- **Outer Shell & Glass Cards (`26px`):** Top header, metric cards, feature cards, and form/section cards.
-- **Nested Cards & Poster (`20px`):** Request ticket cards and QR canvas container.
-- **Inputs & Chips (`14px`):** Text inputs, selects, textareas, inventory chips, and equipment selector rows.
-- **Interactive Controls (`999px`):** Buttons, nav pills, segmented controls, role/urgency/filter chips, and status badges.
+Clean, restrained corners differentiate containers, controls, and status indicators:
+- **Cards (`10px`):** Top header, metric cards, feature cards, form/section cards, ticket cards, and QR poster container.
+- **Inputs & Interactive Controls (`8px`):** Text inputs, selects, textareas, buttons, nav items, segmented controls, role/urgency/filter chips, and equipment selector rows.
+- **Status Badges (`999px`):** Pills are reserved exclusively for status badges (`PENDING`, `READY`, `BORROWED`, `RETURNED`, `DECLINED`, `URGENT`).
 
 ## Components
 
-- **Primary & Secondary Buttons:** Pill-shaped (`999px`) action buttons (`13px 22px` padding, `14px` `700` text; `8px 14px` for `.btn-sm`). Primary uses `#2557f6` with `#ffffff` text and shifts to `#1942cc` with `-1px` translateY on hover; Secondary uses `#ffffff` with `1px solid rgba(15, 23, 42, 0.08)` and `#f8faff` hover.
-- **Glass Card:** Primary container (`rgba(255, 255, 255, 0.84)`, `backdrop-filter: blur(18px)`, `1px solid rgba(255, 255, 255, 0.9)`, `26px` radius, `20px` padding).
-- **Navigation (Desktop & Mobile Pill):** Desktop shows a `999px` pill bar (`rgba(231, 238, 255, 0.7)`) with `#2557f6` active pill; mobile (`<960px`) docks a floating frosted pill (`rgba(214, 226, 255, 0.82)`, `blur(20px)`) at `bottom: 16px` whose active button switches to `#0f172a` with `#ffffff` text and reveals its label.
-- **Form Inputs & Segmented Controls:** Inputs use `#ffffff` (`0.94` alpha), `14px` radius, `12px 14px` padding, `1px solid rgba(37, 87, 246, 0.16)`, focusing with `#2557f6` border and a `0 0 0 3px rgba(37, 87, 246, 0.14)` ring. Segmented controls sit in a `#e7eeff` pill track (`4px` padding).
-- **Request Ticket Card:** Crisp `#ffffff` card (`20px` radius, `16px` padding, `1px solid rgba(37, 87, 246, 0.12)`) pairing a `#2557f6` `AV-xxxx` code, uppercase pill status badge, auto-fit metadata grid, `#f8faff` detail box, and pill action chips.
-- **Pills & Status Badges:** Compact `999px` indicators (`4px 10px`–`5px 12px`, `11px` `700`–`800` text) using soft semantic tints (`#fef3c7`/`#b45309` pending, `#ede9fe`/`#6d28d9` ready, `#dbeafe`/`#1d4ed8` active, `#d1fae5`/`#047857` resolved, `#fee2e2`/`#b91c1c` declined).
+- **Primary & Secondary Buttons:** Rectangular `8px`-radius action buttons (`12px 20px` padding, `14px` `700` text; `8px 14px` for `.btn-sm`). Primary uses `#2557f6` with `#ffffff` text and shifts to `#1942cc` on hover; Secondary uses `#ffffff` with `1px solid #e2e8f0` and `#f1f5f9` hover.
+- **Utility Card:** Plain `#ffffff` container (`1px solid #e2e8f0`, `10px` radius, `20px` padding, no blur, no shadow).
+- **Navigation (Desktop & Mobile Bar):** Desktop shows an `8px`-radius `#f1f5f9` nav bar with `#2557f6` active tab; mobile (`<960px`) docks a flat `#ffffff` bar (`1px solid #e2e8f0`, `10px` radius) at `bottom: 16px` whose active button switches to `#0f172a` with `#ffffff` text and reveals its label.
+- **Form Inputs & Segmented Controls:** Inputs use `#ffffff`, `8px` radius, `11px 14px` padding, `1px solid #e2e8f0`, focusing with `#2557f6` border and a `0 0 0 2px rgba(37, 87, 246, 0.15)` ring. Segmented controls sit in a `#f1f5f9` `8px`-radius track (`4px` padding).
+- **Request Ticket Card:** Crisp `#ffffff` card (`10px` radius, `16px` padding, `1px solid #e2e8f0`) pairing a `#2557f6` `AV-xxxx` code, pill status badge, compact metadata grid, `#f8fafc` detail box, and `8px`-radius action buttons. Admin queue views may render these as compact rows or tables.
+- **Status Badges (Pills Only):** Compact `999px` pill indicators (`4px 10px`, `11px` `700` uppercase text) using soft semantic tints (`#fef3c7`/`#b45309` pending, `#ede9fe`/`#6d28d9` ready, `#dbeafe`/`#1d4ed8` active, `#d1fae5`/`#047857` resolved, `#fee2e2`/`#b91c1c` declined).
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** keep every interactive button, chip, nav item, and status badge fully pill-shaped (`999px` radius) and outer glass cards at `26px` radius.
-- **Do** use `Plus Jakarta Sans` exclusively and rely on weight (`700`–`800`) and size contrast for hierarchy.
+- **Do** use `10px` radius for cards, `8px` radius for inputs and buttons, and reserve `999px` pills strictly for status badges.
+- **Do** use `Plus Jakarta Sans` exclusively with weights `400`, `500`, and `700` (never `800`).
 - **Do** test mobile bottom-nav clearance (`106px` bottom padding on `.app-shell` below `960px`) whenever adding new page-bottom actions.
-- **Do** preserve the `1px solid rgba(255, 255, 255, 0.9)` glass border and royal-tinted ambient shadows on top-level cards.
+- **Do** preserve the ATHS × ATecHS Society logos in the header and printable QR poster.
+- **Do** allow the Admin queue to use compact rows or tables for scanning speed.
 
 ### Don't:
-- **Don't** introduce dark-mode surfaces, sharp `0px`–`4px` corners, or dense spreadsheet-style admin tables.
-- **Don't** use pure black (`rgba(0, 0, 0, ...)`) drop shadows on cards or buttons.
+- **Don't** introduce dark-mode surfaces, backdrop blur, gradient skies, blurred background orbs, or tinted shadows.
+- **Don't** use pure black (`rgba(0, 0, 0, ...)`) or royal-tinted drop shadows on cards or buttons.
 - **Don't** use solid `#2557f6` for decorative backgrounds on secondary elements; keep it for primary CTAs, active states, and ticket codes.
