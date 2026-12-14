@@ -9,8 +9,68 @@ const state = {
   adminPin: sessionStorage.getItem('aths_av_pin') || '',
   adminFilter: 'all',
   adminRequests: [],
-  lastTicketCode: ''
+  lastTicketCode: '',
+  lastTrackQuery: ''
 };
+
+const BLOCKED_TERMS = [
+  'utot', 'tae', 'kalbo', 'tatay mo', 'nanay mo', 'mama mo', 'lolo mo', 'lola mo',
+  'puta', 'putang', 'gago', 'gaga', 'tanga', 'bobo', 'boba', 'inutil', 'ulol',
+  'tarantado', 'tarantada', 'pakyu', 'kantot', 'jakol', 'tite', 'titi', 'puke',
+  'puki', 'bilat', 'burat', 'kupal', 'punyeta', 'leche', 'peste', 'yawa',
+  'fuck', 'shit', 'bitch', 'asshole', 'bastard', 'dick', 'pussy', 'cock',
+  'whore', 'slut', 'cunt', 'motherfucker', 'nigga', 'nigger', 'faggot', 'retard'
+];
+
+function containsInappropriateText(...values) {
+  const combined = values
+    .map((v) => String(v || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' '))
+    .join(' ')
+    .replace(/\s+/g, ' ');
+  return BLOCKED_TERMS.some((term) => {
+    const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp(`(^|\\s)${escaped}(\\s|$)`, 'i').test(combined) || (term.includes(' ') && combined.includes(term));
+  });
+}
+
+function getSavedTickets() {
+  try {
+    return JSON.parse(localStorage.getItem('aths_my_tickets') || '[]');
+  } catch {
+    return [];
+  }
+}
+
+function saveMyTicket(req) {
+  const list = getSavedTickets().filter((t) => t.ticketCode !== req.ticketCode);
+  list.unshift({
+    ticketCode: req.ticketCode,
+    idNumber: req.idNumber,
+    fullName: req.fullName,
+    type: req.type
+  });
+  localStorage.setItem('aths_my_tickets', JSON.stringify(list.slice(0, 8)));
+  localStorage.setItem('aths_last_id', req.idNumber);
+}
+
+function renderSavedTicketsBar() {
+  const bar = $('#saved-tickets-bar');
+  if (!bar) return;
+  const saved = getSavedTickets();
+  if (saved.length === 0) {
+    bar.classList.add('hidden');
+    return;
+  }
+  bar.classList.remove('hidden');
+  bar.innerHTML =
+    `<span class="muted-text" style="align-self:center;font-weight:700;">My Recent Tickets:</span>` +
+    saved
+      .map(
+        (t) =>
+          `<button type="button" class="filter-pill" data-saved-code="${escapeHtml(t.ticketCode)}">${escapeHtml(t.ticketCode)} (${escapeHtml(t.idNumber)})</button>`
+      )
+      .join('');
+}
 
 // --- Helpers ---
 function $(selector) {
@@ -60,6 +120,14 @@ function switchTab(tabName) {
   }
   if (tabName === 'admin' && state.adminPin) {
     loadAdminData();
+  }
+  if (tabName === 'track') {
+    renderSavedTicketsBar();
+    const saved = getSavedTickets();
+    if (!state.lastTrackQuery && saved.length > 0) {
+      $('#track-query').value = saved[0].ticketCode;
+      runTrackSearch(saved[0].ticketCode);
+    }
   }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -169,6 +237,32 @@ async function handleRequestSubmit(e) {
   const teacherInCharge = $('#teacherInCharge').value.trim();
   const room = $('#room').value.trim();
 
+  if (containsInappropriateText(idNumber, section, fullName, teacherInCharge, room, $('#purpose')?.value, $('#description')?.value)) {
+    errBox.textContent = 'Please enter valid, respectful school information. Inappropriate words are not allowed.';
+    errBox.classList.remove('hidden');
+    return;
+  }
+  if (state.requesterRole === 'student' && !/^\d{2,4}-\d{3,6}$/.test(idNumber)) {
+    errBox.textContent = 'Invalid Student ID format. Use XX-XXXX (e.g., 16-2116).';
+    errBox.classList.remove('hidden');
+    return;
+  }
+  if (state.requesterRole === 'teacher' && !/^(T-)?\d{2,4}(-\d{3,6})?$/i.test(idNumber)) {
+    errBox.textContent = 'Invalid Faculty ID format (e.g., T-0412 or 16-2116).';
+    errBox.classList.remove('hidden');
+    return;
+  }
+  if (state.requesterRole === 'student' && !/^(7|8|9|10|11|12)\s*[-–]\s*[A-Za-z0-9.\s]{1,20}$/.test(section)) {
+    errBox.textContent = 'Invalid Section format. Use Grade-Section (e.g., 12-2 or 11-STEM).';
+    errBox.classList.remove('hidden');
+    return;
+  }
+  if (!/^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ\s'.-]{2,}$/.test(fullName) || fullName.split(/\s+/).length < 2) {
+    errBox.textContent = 'Please enter your real Full Name (First and Last name, letters only).';
+    errBox.classList.remove('hidden');
+    return;
+  }
+
   const payload = {
     type: state.requestType,
     requesterRole: state.requesterRole,
@@ -211,6 +305,8 @@ async function handleRequestSubmit(e) {
     }
 
     state.lastTicketCode = data.request.ticketCode;
+    saveMyTicket(data.request);
+    renderSavedTicketsBar();
     $('#success-ticket-code').textContent = data.request.ticketCode;
     $('#success-summary').textContent = `${data.request.fullName} (${data.request.idNumber} • ${data.request.section}) — ${data.request.room}`;
 
@@ -237,6 +333,7 @@ async function handleRequestSubmit(e) {
 async function runTrackSearch(query) {
   const q = query.trim();
   if (!q) return;
+  state.lastTrackQuery = q;
   const param = q.toUpperCase().startsWith('AV-')
     ? `code=${encodeURIComponent(q)}`
     : `idNumber=${encodeURIComponent(q)}`;
@@ -554,6 +651,12 @@ document.addEventListener('DOMContentLoaded', () => {
     e.preventDefault();
     runTrackSearch($('#track-query').value);
   });
+  $('#saved-tickets-bar').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-saved-code]');
+    if (!btn) return;
+    $('#track-query').value = btn.dataset.savedCode;
+    runTrackSearch(btn.dataset.savedCode);
+  });
 
   // Admin login & controls
   $('#admin-login-form').addEventListener('submit', (e) => {
@@ -615,6 +718,30 @@ document.addEventListener('DOMContentLoaded', () => {
     $('#admin-dashboard').classList.remove('hidden');
   }
 
-  // Initial load
+  // Initial load & live sync
   loadInventory();
+  renderSavedTicketsBar();
+  initLiveSync();
 });
+
+function initLiveSync() {
+  if (typeof EventSource !== 'undefined') {
+    const es = new EventSource('/api/events');
+    es.addEventListener('requests_updated', () => {
+      loadInventory();
+      if (state.adminPin) {
+        loadAdminData();
+      }
+      if (state.activeTab === 'track' && state.lastTrackQuery) {
+        runTrackSearch(state.lastTrackQuery);
+      }
+    });
+  }
+  setInterval(() => {
+    if (state.adminPin && state.activeTab === 'admin') {
+      loadAdminData();
+    } else if (state.activeTab === 'track' && state.lastTrackQuery) {
+      runTrackSearch(state.lastTrackQuery);
+    }
+  }, 15000);
+}

@@ -10,6 +10,39 @@ const ADMIN_PIN = process.env.ADMIN_PIN || '1970';
 const DATA_DIR = path.join(__dirname, 'data');
 const DB_PATH = path.join(DATA_DIR, 'db.json');
 
+const sseClients = new Set();
+
+function broadcastUpdate(type, payload = {}) {
+  const data = JSON.stringify({ type, ...payload, ts: Date.now() });
+  for (const res of sseClients) {
+    try {
+      res.write(`event: ${type}\ndata: ${data}\n\n`);
+    } catch {
+      sseClients.delete(res);
+    }
+  }
+}
+
+const BLOCKED_TERMS = [
+  'utot', 'tae', 'kalbo', 'tatay mo', 'nanay mo', 'mama mo', 'lolo mo', 'lola mo',
+  'puta', 'putang', 'gago', 'gaga', 'tanga', 'bobo', 'boba', 'inutil', 'ulol',
+  'tarantado', 'tarantada', 'pakyu', 'kantot', 'jakol', 'tite', 'titi', 'puke',
+  'puki', 'bilat', 'burat', 'kupal', 'punyeta', 'leche', 'peste', 'yawa',
+  'fuck', 'shit', 'bitch', 'asshole', 'bastard', 'dick', 'pussy', 'cock',
+  'whore', 'slut', 'cunt', 'motherfucker', 'nigga', 'nigger', 'faggot', 'retard'
+];
+
+function containsInappropriateText(...values) {
+  const combined = values
+    .map((v) => String(v || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' '))
+    .join(' ')
+    .replace(/\s+/g, ' ');
+  return BLOCKED_TERMS.some((term) => {
+    const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp(`(^|\\s)${escaped}(\\s|$)`, 'i').test(combined) || (term.includes(' ') && combined.includes(term));
+  });
+}
+
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
@@ -119,6 +152,29 @@ app.get('/api/health', (_req, res) => {
   res.json({ ok: true, school: 'Assumpta Technical High School', creator: 'ATecHS Society' });
 });
 
+app.get('/api/events', (req, res) => {
+  res.setHeader('Content-Type', 'text/event-stream');
+  res.setHeader('Cache-Control', 'no-cache');
+  res.setHeader('Connection', 'keep-alive');
+  res.flushHeaders?.();
+  res.write(`event: connected\ndata: {"ok":true}\n\n`);
+
+  sseClients.add(res);
+  const keepAlive = setInterval(() => {
+    try {
+      res.write(': ping\n\n');
+    } catch {
+      clearInterval(keepAlive);
+      sseClients.delete(res);
+    }
+  }, 25000);
+
+  req.on('close', () => {
+    clearInterval(keepAlive);
+    sseClients.delete(res);
+  });
+});
+
 app.get('/api/qr', async (req, res) => {
   const text = String(req.query.text || '').trim();
   if (!text) {
@@ -195,16 +251,28 @@ app.post('/api/requests', (req, res) => {
   if (!type) {
     return res.status(400).json({ error: 'Request type must be borrow or troubleshoot.' });
   }
+  if (containsInappropriateText(idNumber, section, fullName, teacherInCharge, room, body.purpose, body.description)) {
+    return res.status(400).json({ error: 'Please enter valid, respectful school information. Inappropriate words are not allowed.' });
+  }
   if (!idNumber) {
     return res.status(400).json({ error: 'ID Number is required (e.g., 16-2116).' });
+  }
+  if (requesterRole === 'student' && !/^\d{2,4}-\d{3,6}$/.test(idNumber)) {
+    return res.status(400).json({ error: 'Invalid Student ID format. Use XX-XXXX (e.g., 16-2116).' });
+  }
+  if (requesterRole === 'teacher' && !/^(T-)?\d{2,4}(-\d{3,6})?$/i.test(idNumber)) {
+    return res.status(400).json({ error: 'Invalid Faculty ID format (e.g., T-0412 or 16-2116).' });
   }
   if (!section) {
     return res.status(400).json({
       error: requesterRole === 'student' ? 'Section is required (e.g., 12-2).' : 'Department / Faculty is required.'
     });
   }
-  if (!fullName) {
-    return res.status(400).json({ error: 'Full Name is required.' });
+  if (requesterRole === 'student' && !/^(7|8|9|10|11|12)\s*[-–]\s*[A-Za-z0-9.\s]{1,20}$/.test(section)) {
+    return res.status(400).json({ error: 'Invalid Section format. Use Grade-Section (e.g., 12-2 or 11-STEM).' });
+  }
+  if (!fullName || !/^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ\s'.-]{2,}$/.test(fullName) || fullName.split(/\s+/).length < 2) {
+    return res.status(400).json({ error: 'Please enter your real Full Name (First and Last name, letters only).' });
   }
   if (requesterRole === 'student' && !teacherInCharge) {
     return res.status(400).json({ error: 'Teacher-in-Charge is required when a student submits a request.' });
@@ -259,6 +327,7 @@ app.post('/api/requests', (req, res) => {
 
   db.requests.unshift(newRequest);
   writeDb(db);
+  broadcastUpdate('requests_updated', { action: 'created', ticketCode });
 
   res.status(201).json({ request: newRequest });
 });
@@ -309,6 +378,7 @@ app.patch('/api/requests/:id', (req, res) => {
   db.requests[idx].updatedAt = new Date().toISOString();
 
   writeDb(db);
+  broadcastUpdate('requests_updated', { action: 'updated', id: req.params.id, status: db.requests[idx].status });
   res.json({ request: db.requests[idx] });
 });
 
@@ -323,6 +393,7 @@ app.delete('/api/requests/:id', (req, res) => {
   }
   db.requests = next;
   writeDb(db);
+  broadcastUpdate('requests_updated', { action: 'deleted', id: req.params.id });
   res.json({ ok: true });
 });
 
