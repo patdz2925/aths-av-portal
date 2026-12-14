@@ -46,7 +46,8 @@ function saveMyTicket(req) {
   list.unshift({
     ticketCode: req.ticketCode,
     fullName: req.fullName,
-    type: req.type
+    type: req.type,
+    cancelToken: req.cancelToken || ''
   });
   localStorage.setItem('aths_my_tickets', JSON.stringify(list.slice(0, 8)));
 }
@@ -517,13 +518,15 @@ function renderRequestList(container, list, isAdminView) {
 
 function buildStudentActions(req) {
   if (req.status !== 'pending' && req.status !== 'ready_pickup') return '';
+  const saved = getSavedTickets().find((t) => t.ticketCode === req.ticketCode && t.cancelToken);
+  if (!saved) return '';
   return `<div class="req-actions-row">
-    <button type="button" class="action-chip action-decline" data-cancel-request="1" data-ticket="${escapeHtml(req.ticketCode)}">Cancel Request</button>
+    <button type="button" class="action-chip action-decline" data-cancel-request="1" data-cancel-token="${escapeHtml(saved.cancelToken)}">Cancel Request</button>
     <span class="muted-text">No longer need it? Cancel so the gear or technician is free for others.</span>
   </div>`;
 }
 
-async function cancelOwnRequest(id, ticketCode, btn) {
+async function cancelOwnRequest(id, cancelToken, btn) {
   if (!btn.dataset.confirming) {
     btn.dataset.confirming = '1';
     const orig = btn.textContent;
@@ -542,7 +545,7 @@ async function cancelOwnRequest(id, ticketCode, btn) {
     const res = await fetch(`/api/requests/${encodeURIComponent(id)}/cancel`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ticketCode })
+      body: JSON.stringify({ cancelToken })
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || 'Could not cancel this request.');
@@ -1042,7 +1045,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const btn = e.target.closest('[data-cancel-request]');
     if (!btn) return;
     const card = btn.closest('.request-card');
-    if (card) cancelOwnRequest(card.dataset.reqId, btn.dataset.ticket, btn);
+    if (card) cancelOwnRequest(card.dataset.reqId, btn.dataset.cancelToken, btn);
   });
   $('#saved-tickets-bar').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-saved-code]');

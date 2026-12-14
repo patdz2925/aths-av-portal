@@ -2,6 +2,7 @@ const express = require('express');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
+const crypto = require('crypto');
 const QRCode = require('qrcode');
 
 const app = express();
@@ -235,7 +236,8 @@ app.get('/api/requests/lookup', (req, res) => {
       if (name && String(r.fullName || '').toLowerCase().includes(name)) return true;
       return false;
     })
-    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+    .map(({ cancelToken, ...publicReq }) => publicReq);
 
   res.json({ requests: matches });
 });
@@ -290,6 +292,7 @@ app.post('/api/requests', (req, res) => {
     status: 'pending',
     assignedTech: '',
     techNotes: '',
+    cancelToken: crypto.randomBytes(12).toString('hex'),
     createdAt: now,
     updatedAt: now
   };
@@ -374,15 +377,15 @@ app.patch('/api/requests/:id', (req, res) => {
 });
 
 app.post('/api/requests/:id/cancel', (req, res) => {
-  const ticketCode = String((req.body || {}).ticketCode || '').trim().toUpperCase();
+  const cancelToken = String((req.body || {}).cancelToken || '').trim();
   const db = readDb();
   const idx = db.requests.findIndex((r) => r.id === req.params.id);
   if (idx === -1) {
     return res.status(404).json({ error: 'Request not found.' });
   }
   const request = db.requests[idx];
-  if (!ticketCode || request.ticketCode.toUpperCase() !== ticketCode) {
-    return res.status(403).json({ error: 'Ticket code does not match this request.' });
+  if (!request.cancelToken || !cancelToken || request.cancelToken !== cancelToken) {
+    return res.status(403).json({ error: 'Only the device that submitted this request can cancel it.' });
   }
   if (request.status !== 'pending' && request.status !== 'ready_pickup') {
     return res.status(409).json({
