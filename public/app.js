@@ -497,14 +497,100 @@ function renderAdminInventory() {
   grid.innerHTML = state.inventory
     .map(
       (item) => `
-      <div class="inv-chip">
-        <span class="inv-chip-name">${escapeHtml(item.name)}</span>
-        <span class="muted-text">Out: <strong>${item.outQty}</strong> &bull; Total: <strong>${item.totalQty}</strong></span>
-        <span class="inv-chip-count ${item.availableQty === 0 ? 'none' : ''}">${item.availableQty} Available</span>
+      <div class="inv-admin-card" data-inv-id="${escapeHtml(item.id)}">
+        <div class="inv-admin-top">
+          <div>
+            <span class="inv-chip-name">${escapeHtml(item.name)}</span>
+            <span class="pill-badge blue-pill" style="margin-top:4px;font-size:10px;padding:3px 9px;">${escapeHtml(item.category || 'General')}</span>
+          </div>
+          <button type="button" class="inv-remove-btn" data-inv-remove="1">Remove</button>
+        </div>
+
+        <div class="muted-text">
+          Out: <strong>${item.outQty}</strong> &bull;
+          <span class="inv-chip-count ${item.availableQty === 0 ? 'none' : ''}">${item.availableQty} Available</span>
+        </div>
+
+        <div class="inv-qty-controls">
+          <button type="button" class="qty-btn" data-inv-delta="-1" ${item.totalQty <= 0 ? 'disabled' : ''}>-</button>
+          <input type="number" class="inv-qty-input" min="0" max="999" value="${item.totalQty}" aria-label="Daily total for ${escapeHtml(item.name)}" />
+          <button type="button" class="qty-btn" data-inv-delta="1">+</button>
+          <button type="button" class="action-chip action-approve" data-inv-save="1" style="margin-left:auto;">Save</button>
+        </div>
       </div>
     `
     )
     .join('');
+}
+
+async function saveInventoryQty(id, totalQty) {
+  const errBox = $('#inventory-error');
+  errBox.classList.add('hidden');
+  try {
+    const res = await fetch(`/api/inventory/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-admin-pin': state.adminPin
+      },
+      body: JSON.stringify({ totalQty })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Could not update inventory.');
+    loadAdminData();
+    loadInventory();
+  } catch (err) {
+    errBox.textContent = err.message;
+    errBox.classList.remove('hidden');
+  }
+}
+
+async function addInventoryItem(e) {
+  e.preventDefault();
+  const errBox = $('#inventory-error');
+  errBox.classList.add('hidden');
+  const name = $('#new-item-name').value.trim();
+  const category = $('#new-item-category').value;
+  const totalQty = Number($('#new-item-qty').value);
+
+  try {
+    const res = await fetch('/api/inventory', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-admin-pin': state.adminPin
+      },
+      body: JSON.stringify({ name, category, totalQty })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Could not add item.');
+    $('#add-inventory-form').reset();
+    $('#new-item-qty').value = 1;
+    loadAdminData();
+    loadInventory();
+  } catch (err) {
+    errBox.textContent = err.message;
+    errBox.classList.remove('hidden');
+  }
+}
+
+async function removeInventoryItem(id) {
+  if (!confirm('Remove this equipment item from the list?')) return;
+  const errBox = $('#inventory-error');
+  errBox.classList.add('hidden');
+  try {
+    const res = await fetch(`/api/inventory/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      headers: { 'x-admin-pin': state.adminPin }
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Could not remove item.');
+    loadAdminData();
+    loadInventory();
+  } catch (err) {
+    errBox.textContent = err.message;
+    errBox.classList.remove('hidden');
+  }
 }
 
 function logoutAdmin() {
@@ -692,6 +778,28 @@ document.addEventListener('DOMContentLoaded', () => {
     const delBtn = e.target.closest('[data-delete]');
     if (statusBtn) updateRequestStatus(id, statusBtn.dataset.status);
     if (delBtn) deleteRequest(id);
+  });
+
+  // Inventory controls
+  $('#add-inventory-form').addEventListener('submit', addInventoryItem);
+  $('#admin-inventory-table').addEventListener('click', (e) => {
+    const card = e.target.closest('.inv-admin-card');
+    if (!card) return;
+    const id = card.dataset.invId;
+    const input = card.querySelector('.inv-qty-input');
+    const deltaBtn = e.target.closest('[data-inv-delta]');
+    const saveBtn = e.target.closest('[data-inv-save]');
+    const removeBtn = e.target.closest('[data-inv-remove]');
+
+    if (deltaBtn) {
+      const next = Math.max(0, Math.min(999, Number(input.value || 0) + Number(deltaBtn.dataset.invDelta)));
+      input.value = next;
+      saveInventoryQty(id, next);
+    } else if (saveBtn) {
+      saveInventoryQty(id, Number(input.value));
+    } else if (removeBtn) {
+      removeInventoryItem(id);
+    }
   });
 
   // QR controls

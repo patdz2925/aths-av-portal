@@ -360,7 +360,36 @@
           <!-- View 2: Inventory -->
           <div id="admin-view-inventory" class="admin-subview hidden">
             <div class="glass-card section-card">
-              <h3>Equipment Stock &amp; Borrowed Counts</h3>
+              <div class="section-header-row">
+                <div>
+                  <h3>Daily Equipment Inventory</h3>
+                  <p class="muted-text">Adjust today’s available stock or add/remove items. Changes sync live to students and teachers.</p>
+                </div>
+              </div>
+
+              <form id="add-inventory-form" class="inv-add-form">
+                <div class="field-group">
+                  <label class="field-label" for="new-item-name">Item Name</label>
+                  <input type="text" id="new-item-name" required />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="new-item-category">Category</label>
+                  <select id="new-item-category">
+                    <option value="Cables">Cables</option>
+                    <option value="Audio">Audio</option>
+                    <option value="Display">Display</option>
+                    <option value="Power">Power</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="new-item-qty">Daily Qty</label>
+                  <input type="number" id="new-item-qty" min="0" max="999" value="1" required />
+                </div>
+                <button type="submit" class="btn-primary btn-sm">Add Item</button>
+              </form>
+
+              <div id="inventory-error" class="alert-box error hidden"></div>
               <div id="admin-inventory-table" class="inventory-admin-grid"></div>
             </div>
           </div>

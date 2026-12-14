@@ -895,9 +895,83 @@ input:focus, textarea:focus, select:focus {
 
 .inventory-admin-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   gap: 12px;
   margin-top: 14px;
+}
+
+.inv-add-form {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  align-items: end;
+  background: #f8faff;
+  border: 1px solid rgba(37, 87, 246, 0.12);
+  border-radius: var(--radius-lg);
+  padding: 14px;
+  margin-bottom: 14px;
+}
+.inv-add-form .field-group {
+  margin-bottom: 0;
+}
+.inv-add-form input[type="number"] {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(37, 87, 246, 0.16);
+  background: rgba(255, 255, 255, 0.94);
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  outline: none;
+}
+@media (min-width: 640px) {
+  .inv-add-form {
+    grid-template-columns: 2fr 1fr 0.8fr auto;
+  }
+}
+
+.inv-admin-card {
+  background: #ffffff;
+  border: 1px solid rgba(37, 87, 246, 0.12);
+  border-radius: var(--radius-lg);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.04);
+}
+.inv-admin-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.inv-qty-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.inv-qty-input {
+  width: 64px !important;
+  text-align: center;
+  padding: 7px 6px !important;
+  font-weight: 800;
+  border-radius: 10px !important;
+  border: 1px solid rgba(37, 87, 246, 0.2);
+  font-family: inherit;
+  font-size: 13px;
+}
+.inv-remove-btn {
+  border: none;
+  background: #fee2e2;
+  color: #b91c1c;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 /* QR Poster */

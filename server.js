@@ -397,6 +397,93 @@ app.delete('/api/requests/:id', (req, res) => {
   res.json({ ok: true });
 });
 
+function parseInventoryQty(val) {
+  const num = Number(val);
+  if (!Number.isFinite(num)) return null;
+  return Math.max(0, Math.min(999, Math.round(num)));
+}
+
+app.post('/api/inventory', (req, res) => {
+  if (!isAdmin(req)) {
+    return res.status(401).json({ error: 'Unauthorized: AV Technician PIN required.' });
+  }
+  const body = req.body || {};
+  const name = String(body.name || '').trim();
+  const category = String(body.category || 'General').trim() || 'General';
+  const totalQty = parseInventoryQty(body.totalQty ?? 1);
+
+  if (!name) {
+    return res.status(400).json({ error: 'Equipment name is required.' });
+  }
+  if (containsInappropriateText(name, category)) {
+    return res.status(400).json({ error: 'Inappropriate words are not allowed.' });
+  }
+  if (totalQty === null) {
+    return res.status(400).json({ error: 'Quantity must be a valid number (0–999).' });
+  }
+
+  const db = readDb();
+  const baseSlug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'item';
+  let id = baseSlug;
+  if (db.inventory.some((i) => i.id === id)) {
+    id = `${baseSlug}-${Date.now().toString(36).slice(-4)}`;
+  }
+
+  const item = { id, name, category, totalQty, icon: 'box' };
+  db.inventory.push(item);
+  writeDb(db);
+  broadcastUpdate('requests_updated', { action: 'inventory_updated' });
+  res.status(201).json({ item, inventory: computeInventoryWithAvailability(db) });
+});
+
+app.patch('/api/inventory/:id', (req, res) => {
+  if (!isAdmin(req)) {
+    return res.status(401).json({ error: 'Unauthorized: AV Technician PIN required.' });
+  }
+  const db = readDb();
+  const idx = db.inventory.findIndex((i) => i.id === req.params.id);
+  if (idx === -1) {
+    return res.status(404).json({ error: 'Equipment item not found.' });
+  }
+
+  const body = req.body || {};
+  if (body.totalQty !== undefined) {
+    const qty = parseInventoryQty(body.totalQty);
+    if (qty === null) {
+      return res.status(400).json({ error: 'Quantity must be a valid number (0–999).' });
+    }
+    db.inventory[idx].totalQty = qty;
+  }
+  if (body.name !== undefined) {
+    const name = String(body.name).trim();
+    if (!name) return res.status(400).json({ error: 'Equipment name cannot be empty.' });
+    db.inventory[idx].name = name;
+  }
+  if (body.category !== undefined) {
+    db.inventory[idx].category = String(body.category).trim() || 'General';
+  }
+
+  writeDb(db);
+  broadcastUpdate('requests_updated', { action: 'inventory_updated' });
+  const inventory = computeInventoryWithAvailability(db);
+  res.json({ item: inventory[idx], inventory });
+});
+
+app.delete('/api/inventory/:id', (req, res) => {
+  if (!isAdmin(req)) {
+    return res.status(401).json({ error: 'Unauthorized: AV Technician PIN required.' });
+  }
+  const db = readDb();
+  const next = db.inventory.filter((i) => i.id !== req.params.id);
+  if (next.length === db.inventory.length) {
+    return res.status(404).json({ error: 'Equipment item not found.' });
+  }
+  db.inventory = next;
+  writeDb(db);
+  broadcastUpdate('requests_updated', { action: 'inventory_updated' });
+  res.json({ ok: true, inventory: computeInventoryWithAvailability(db) });
+});
+
 app.listen(PORT, '0.0.0.0', () => {
   ensureDb();
   console.log(`ATHS AV Technician Portal running at http://localhost:${PORT}`);
