@@ -1,0 +1,203 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-14T15:45:00+08:00",
+  "title": "Design System: ATHS AV Technician Portal",
+  "extensions": {
+    "colorMeta": {
+      "aths-royal": {
+        "role": "primary",
+        "displayName": "ATHS Royal Blue",
+        "canonical": "#2557f6",
+        "tonalRamp": ["#071238", "#0d2061", "#132f8a", "#1942cc", "#2557f6", "#547cf8", "#91adfb", "#e7eeff"]
+      },
+      "aths-royal-dark": {
+        "role": "primary",
+        "displayName": "ATHS Royal Dark",
+        "canonical": "#1942cc",
+        "tonalRamp": ["#061030", "#0b1c54", "#122c80", "#1942cc", "#2b56db", "#5b7ee6", "#97aff2", "#e6ecfc"]
+      },
+      "royal-soft": {
+        "role": "primary",
+        "displayName": "Royal Soft",
+        "canonical": "#e7eeff",
+        "tonalRamp": ["#10182b", "#1f2e4f", "#334978", "#4d6aa8", "#7492cf", "#a6bdf0", "#cbd9ff", "#e7eeff"]
+      },
+      "royal-tint": {
+        "role": "primary",
+        "displayName": "Royal Tint",
+        "canonical": "#cbd9ff",
+        "tonalRamp": ["#11192e", "#202f54", "#344b82", "#4e6cb5", "#7695db", "#a3baf0", "#cbd9ff", "#edf2ff"]
+      },
+      "periwinkle-mist": {
+        "role": "neutral",
+        "displayName": "Periwinkle Mist",
+        "canonical": "#dce6ff",
+        "tonalRamp": ["#121a2e", "#223052", "#354a7d", "#4f6ba8", "#7995cf", "#a8beef", "#dce6ff", "#f0f4ff"]
+      },
+      "ice-wash": {
+        "role": "neutral",
+        "displayName": "Ice Wash",
+        "canonical": "#f2f5ff",
+        "tonalRamp": ["#151924", "#282f42", "#3d4761", "#586587", "#808eb3", "#b2bddb", "#dce3f7", "#f2f5ff"]
+      },
+      "pure-canvas": {
+        "role": "neutral",
+        "displayName": "Pure Canvas",
+        "canonical": "#ffffff",
+        "tonalRamp": ["#1a1d24", "#303540", "#4a5161", "#6b7387", "#949db3", "#c2c9d9", "#e6eaf2", "#ffffff"]
+      },
+      "midnight-ink": {
+        "role": "neutral",
+        "displayName": "Midnight Ink",
+        "canonical": "#0f172a",
+        "tonalRamp": ["#0f172a", "#1e293b", "#334155", "#475569", "#64748b", "#94a3b8", "#cbd5e1", "#f1f5f9"]
+      },
+      "slate-muted": {
+        "role": "neutral",
+        "displayName": "Slate Muted",
+        "canonical": "#64748b",
+        "tonalRamp": ["#141921", "#252e3b", "#394659", "#4f6078", "#64748b", "#8a99ad", "#b8c3d1", "#e8edf2"]
+      },
+      "glass-surface": {
+        "role": "neutral",
+        "displayName": "Glass Surface",
+        "canonical": "rgba(255, 255, 255, 0.84)",
+        "tonalRamp": ["#1a1d24", "#303540", "#4a5161", "#6b7387", "#949db3", "#c2c9d9", "#e6eaf2", "#ffffff"]
+      },
+      "glass-border": {
+        "role": "neutral",
+        "displayName": "Glass Border",
+        "canonical": "rgba(255, 255, 255, 0.9)",
+        "tonalRamp": ["#1a1d24", "#303540", "#4a5161", "#6b7387", "#949db3", "#c2c9d9", "#e6eaf2", "#ffffff"]
+      },
+      "emerald-ok": {
+        "role": "semantic",
+        "displayName": "Emerald OK",
+        "canonical": "#10b981",
+        "tonalRamp": ["#04261b", "#064530", "#096949", "#0c8f63", "#10b981", "#45cf9f", "#8ae3c3", "#d1fae5"]
+      },
+      "amber-warn": {
+        "role": "semantic",
+        "displayName": "Amber Warn",
+        "canonical": "#f59e0b",
+        "tonalRamp": ["#2e1d02", "#573804", "#855506", "#ba7708", "#f59e0b", "#f8b846", "#fbd38d", "#fef3c7"]
+      },
+      "coral-danger": {
+        "role": "semantic",
+        "displayName": "Coral Danger",
+        "canonical": "#ef4444",
+        "tonalRamp": ["#2e0a0a", "#591414", "#8a1f1f", "#bd2b2b", "#ef4444", "#f37272", "#f8a6a6", "#fee2e2"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Home hero headline only." },
+      "headline": { "displayName": "Headline", "purpose": "Form headers, Admin bar, login, and QR poster heading." },
+      "title": { "displayName": "Title", "purpose": "Header app title and section/feature card headings." },
+      "body": { "displayName": "Body", "purpose": "Hero subtitle, form inputs, and ticket descriptions." },
+      "label": { "displayName": "Label", "purpose": "Uppercase kickers, field labels, status badges, and metadata keys." }
+    },
+    "shadows": [
+      { "name": "ambient-soft", "value": "0 14px 36px rgba(37, 87, 246, 0.08)", "purpose": "Glass cards, metric cards, and feature action cards." },
+      { "name": "primary-btn-lift", "value": "0 10px 24px rgba(37, 87, 246, 0.28)", "purpose": "Primary CTA buttons." },
+      { "name": "ticket-lift", "value": "0 6px 18px rgba(15, 23, 42, 0.04)", "purpose": "Nested white request ticket cards." },
+      { "name": "floating-nav", "value": "0 14px 32px rgba(20, 40, 120, 0.18)", "purpose": "Mobile floating bottom navigation pill." }
+    ],
+    "motion": [
+      { "name": "tab-fade-up", "value": "0.24s ease", "purpose": "Tab panel entrance with 8px upward translation." },
+      { "name": "interactive-ease", "value": "0.15s ease", "purpose": "Button lift, input focus ring, and chip state transitions." }
+    ],
+    "breakpoints": [
+      { "name": "tablet", "value": "640px" },
+      { "name": "desktop", "value": "960px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main royal-blue pill CTA for borrowing gear and submitting requests.",
+      "html": "<button class=\"ds-btn-primary\"><span>Borrow Equipment</span><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: none; border-radius: 999px; padding: 13px 22px; background: var(--royal, #2557f6); color: #ffffff; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: 0 10px 24px rgba(37, 87, 246, 0.28); transition: transform 0.15s ease, background 0.2s ease; } .ds-btn-primary:hover { background: var(--royal-dark, #1942cc); transform: translateY(-1px); } .ds-btn-primary:focus-visible { outline: 3px solid rgba(37, 87, 246, 0.3); outline-offset: 2px; } .ds-btn-primary:active { transform: translateY(0); }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Crisp white pill button for secondary actions like reporting a TV issue.",
+      "html": "<button class=\"ds-btn-secondary\">Report TV Issue</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid rgba(15, 23, 42, 0.08); border-radius: 999px; padding: 13px 22px; background: #ffffff; color: var(--ink, #0f172a); font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05); transition: background 0.15s ease; } .ds-btn-secondary:hover { background: #f8faff; } .ds-btn-secondary:focus-visible { outline: 3px solid rgba(37, 87, 246, 0.22); outline-offset: 2px; } .ds-btn-secondary:active { transform: scale(0.99); }"
+    },
+    {
+      "name": "Glass Card",
+      "kind": "card",
+      "refersTo": "glass-card",
+      "description": "Primary frosted-glass container for headers, forms, and page sections.",
+      "html": "<div class=\"ds-glass-card\"><div class=\"ds-glass-title\">Live Gear Availability</div><p class=\"ds-glass-sub\">Updated in real time as requests are approved and returned.</p></div>",
+      "css": ".ds-glass-card { background: rgba(255, 255, 255, 0.84); backdrop-filter: blur(18px); border: 1px solid rgba(255, 255, 255, 0.9); border-radius: 26px; padding: 20px; box-shadow: 0 14px 36px rgba(37, 87, 246, 0.08); font-family: 'Plus Jakarta Sans', sans-serif; color: #0f172a; } .ds-glass-title { font-size: 18px; font-weight: 800; margin-bottom: 6px; } .ds-glass-sub { font-size: 13px; color: #64748b; line-height: 1.5; }"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "text-input",
+      "description": "Rounded form field with royal-blue focus ring.",
+      "html": "<label class=\"ds-field-label\">Room / Location<input class=\"ds-input\" type=\"text\" placeholder=\"e.g. Room 302\" /></label>",
+      "css": ".ds-field-label { display: block; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; font-weight: 700; color: #0f172a; } .ds-input { display: block; width: 100%; margin-top: 6px; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(37, 87, 246, 0.16); background: rgba(255, 255, 255, 0.94); font-family: inherit; font-size: 14px; color: #0f172a; outline: none; transition: border-color 0.15s ease, box-shadow 0.15s ease; } .ds-input:focus { border-color: #2557f6; box-shadow: 0 0 0 3px rgba(37, 87, 246, 0.14); }"
+    },
+    {
+      "name": "Desktop Pill Nav",
+      "kind": "nav",
+      "description": "Segmented top navigation bar with royal-blue active tab pill.",
+      "html": "<nav class=\"ds-nav\"><button class=\"ds-nav-btn ds-active\">Home</button><button class=\"ds-nav-btn\">New Request</button><button class=\"ds-nav-btn\">Track Status</button></nav>",
+      "css": ".ds-nav { display: inline-flex; align-items: center; gap: 6px; background: rgba(231, 238, 255, 0.7); padding: 5px; border-radius: 999px; font-family: 'Plus Jakarta Sans', sans-serif; } .ds-nav-btn { border: none; background: transparent; padding: 9px 16px; border-radius: 999px; font-family: inherit; font-size: 13px; font-weight: 700; color: #64748b; cursor: pointer; transition: all 0.2s ease; } .ds-nav-btn:hover { color: #0f172a; } .ds-nav-btn.ds-active { background: #2557f6; color: #ffffff; box-shadow: 0 4px 12px rgba(37, 87, 246, 0.25); } .ds-nav-btn:focus-visible { outline: 2px solid #2557f6; outline-offset: 2px; }"
+    },
+    {
+      "name": "Status & Role Chips",
+      "kind": "chip",
+      "description": "Pill-shaped status badges and selectable filter/role chips.",
+      "html": "<div class=\"ds-chip-row\"><span class=\"ds-status ds-pending\">PENDING</span><span class=\"ds-status ds-borrowed\">BORROWED</span><span class=\"ds-status ds-resolved\">RETURNED</span><button class=\"ds-filter-pill ds-active\">All</button><button class=\"ds-filter-pill\">Pending</button></div>",
+      "css": ".ds-chip-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-family: 'Plus Jakarta Sans', sans-serif; } .ds-status { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; text-transform: uppercase; } .ds-pending { background: #fef3c7; color: #b45309; } .ds-borrowed { background: #dbeafe; color: #1d4ed8; } .ds-resolved { background: #d1fae5; color: #047857; } .ds-filter-pill { border: 1px solid rgba(37, 87, 246, 0.16); background: #ffffff; color: #64748b; padding: 8px 14px; border-radius: 999px; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; } .ds-filter-pill.ds-active { background: #2557f6; color: #ffffff; border-color: #2557f6; }"
+    },
+    {
+      "name": "Request Ticket Card",
+      "kind": "card",
+      "refersTo": "request-card",
+      "description": "Scannable white ticket card showing ticket code, status pill, and detail box.",
+      "html": "<div class=\"ds-ticket-card\"><div class=\"ds-ticket-top\"><span class=\"ds-ticket-code\">AV-1001</span><span class=\"ds-ticket-status\">BORROWED</span></div><div class=\"ds-ticket-detail\">HDMI Cable x1, Bluetooth / PA Speaker x1 — Room 302</div></div>",
+      "css": ".ds-ticket-card { background: #ffffff; border: 1px solid rgba(37, 87, 246, 0.12); border-radius: 20px; padding: 16px; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04); font-family: 'Plus Jakarta Sans', sans-serif; } .ds-ticket-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; } .ds-ticket-code { font-size: 14px; font-weight: 800; color: #2557f6; } .ds-ticket-status { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; background: #dbeafe; color: #1d4ed8; } .ds-ticket-detail { background: #f8faff; border-radius: 14px; padding: 10px 12px; font-size: 13px; color: #0f172a; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Glass Tech Desk",
+    "overview": "The ATHS AV Technician Portal feels like a calm, sunlit service counter built for speed between classes. Translucent frosted-glass containers float over a cool Periwinkle Mist sky, keeping focus on clear actions, live gear counts, and scannable ticket cards without visual noise.\n\nEvery surface favors immediate legibility on a phone screen: generous rounded corners, soft royal-tinted ambient shadows, and crisp pill controls guide students, teachers, and student technicians through requests in seconds. It explicitly rejects dark-mode clutter and harsh, sharp-edged administrative tables.",
+    "keyCharacteristics": [
+      "Airy three-stop sky gradient (#dce6ff to #f2f5ff to #ffffff) anchored by soft blurred background orbs",
+      "Frosted glass cards (rgba(255, 255, 255, 0.84) with 18px backdrop blur) and crisp white nested ticket cards",
+      "High-contrast ATHS Royal Blue (#2557f6) reserved for primary CTAs, active navigation, and ticket codes",
+      "Tactile pill-shaped (999px) buttons, segmented controls, filter chips, and status badges"
+    ],
+    "rules": [
+      {
+        "name": "The Royal Action Rule",
+        "body": "Reserve solid ATHS Royal Blue (#2557f6) strictly for primary actions, active tab/chip states, and ticket identifiers so the eye immediately finds what to tap next.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tinted Shadow Rule",
+        "body": "Never use pure black rgba(0, 0, 0, ...) drop shadows on portal cards; always tint ambient shadows with royal blue (rgba(37, 87, 246, ...) or rgba(15, 23, 42, 0.04)) so surfaces feel luminous.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep every interactive button, chip, nav item, and status badge fully pill-shaped (999px radius) and outer glass cards at 26px radius.",
+      "Do use Plus Jakarta Sans exclusively and rely on weight (700–800) and size contrast for hierarchy.",
+      "Do test mobile bottom-nav clearance (106px bottom padding on .app-shell below 960px) whenever adding new page-bottom actions.",
+      "Do preserve the 1px solid rgba(255, 255, 255, 0.9) glass border and royal-tinted ambient shadows on top-level cards."
+    ],
+    "donts": [
+      "Don't introduce dark-mode surfaces, sharp 0px–4px corners, or dense spreadsheet-style admin tables.",
+      "Don't use pure black (rgba(0, 0, 0, ...)) drop shadows on cards or buttons.",
+      "Don't use solid #2557f6 for decorative backgrounds on secondary elements; keep it for primary CTAs, active states, and ticket codes."
+    ]
+  }
+}
