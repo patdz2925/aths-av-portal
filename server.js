@@ -318,7 +318,7 @@ app.post('/api/requests', (req, res) => {
 
   db.requests.unshift(newRequest);
   writeDb(db);
-  broadcastUpdate('requests_updated', { action: 'created', ticketCode });
+  broadcastUpdate('requests_updated', { action: 'created', ticketCode, requestType: type });
 
   res.status(201).json({ request: newRequest });
 });

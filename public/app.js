@@ -70,6 +70,48 @@ function renderSavedTicketsBar() {
       .join('');
 }
 
+let audioCtx = null;
+const alertedBorrowIds = new Set();
+let adminInitialLoaded = false;
+
+function unlockAlertAudio() {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return;
+  if (!audioCtx) audioCtx = new Ctx();
+  if (audioCtx.state === 'suspended') {
+    audioCtx.resume().catch(() => {});
+  }
+}
+
+function playBorrowAlertSound() {
+  if (!state.adminPin) return;
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    const now = audioCtx.currentTime;
+    const notes = [880, 1174.66];
+    notes.forEach((freq, idx) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+      gain.gain.setValueAtTime(0.001, now + idx * 0.14);
+      gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.14 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.28);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now + idx * 0.14);
+      osc.stop(now + idx * 0.14 + 0.3);
+    });
+  } catch {
+    // Ignore audio errors if browser blocks autoplay before user interaction
+  }
+}
+
 // --- Helpers ---
 function $(selector) {
   return document.querySelector(selector);
@@ -409,43 +451,60 @@ function renderRequestList(container, list, isAdminView) {
 
   container.innerHTML = list
     .map((req) => {
-      const detailsHtml =
+      const headline =
         req.type === 'borrow'
-          ? `<strong>Items:</strong> ${(req.items || []).map((i) => `${escapeHtml(i.name)} (x${i.qty})`).join(', ')}
-             ${req.returnTime ? ` &bull; <strong>Return:</strong> ${escapeHtml(req.returnTime)}` : ''}
-             ${req.purpose ? `<br/><strong>Purpose:</strong> ${escapeHtml(req.purpose)}` : ''}`
-          : `<strong>Issue:</strong> ${escapeHtml(req.issueType)}
-             ${req.description ? `<br/><strong>Notes:</strong> ${escapeHtml(req.description)}` : ''}`;
+          ? (req.items || []).map((i) => `${escapeHtml(i.name)} ×${i.qty}`).join(', ')
+          : escapeHtml(req.issueType);
+
+      const subDetails =
+        req.type === 'borrow'
+          ? [
+              req.returnTime ? `Return by ${escapeHtml(req.returnTime)}` : '',
+              req.purpose ? escapeHtml(req.purpose) : ''
+            ]
+              .filter(Boolean)
+              .join(' · ')
+          : escapeHtml(req.description || '');
+
+      const showTeacher =
+        req.teacherInCharge &&
+        req.teacherInCharge.trim().toLowerCase() !== req.fullName.trim().toLowerCase();
+
+      const whoParts = [
+        `${escapeHtml(req.fullName)} (${escapeHtml(req.section)})`,
+        showTeacher ? `Teacher: ${escapeHtml(req.teacherInCharge)}` : ''
+      ].filter(Boolean);
 
       const adminActionsHtml = isAdminView ? buildAdminActions(req) : '';
 
       return `
-        <article class="request-card" data-req-id="${req.id}">
+        <article class="request-card ${req.urgency === 'urgent' ? 'is-urgent' : ''}" data-req-id="${req.id}">
           <div class="req-card-top">
-            <div class="ticket-badges">
+            <div class="req-title-group">
+              <strong class="req-room">${escapeHtml(req.room)}</strong>
+              <span class="req-sep" aria-hidden="true">&middot;</span>
               <span class="ticket-code">${escapeHtml(req.ticketCode)}</span>
-              <span class="pill-badge blue-pill">${req.type === 'borrow' ? 'Borrow' : 'TV Troubleshoot'}</span>
+              <span class="req-type-label">${req.type === 'borrow' ? 'Borrow' : 'TV Troubleshoot'}</span>
+            </div>
+            <div class="req-status-group">
+              ${req.urgency === 'urgent' ? '<span class="urgent-tag">Urgent</span>' : ''}
               <span class="status-badge status-${req.status}">${formatStatus(req.status)}</span>
-              ${req.urgency === 'urgent' ? '<span class="urgent-badge">URGENT</span>' : ''}
+              <span class="req-time">${formatTime(req.createdAt)}</span>
             </div>
-            <span class="muted-text">${formatTime(req.createdAt)}</span>
           </div>
 
-          <div class="req-meta-grid">
-            <div class="req-meta-item"><span>Name</span><strong>${escapeHtml(req.fullName)}</strong></div>
-            <div class="req-meta-item"><span>Section</span><strong>${escapeHtml(req.section)}</strong></div>
-            <div class="req-meta-item"><span>Teacher-in-Charge</span><strong>${escapeHtml(req.teacherInCharge || 'N/A')}</strong></div>
-            <div class="req-meta-item"><span>Room / Location</span><strong>${escapeHtml(req.room)}</strong></div>
+          <div class="req-body">
+            <p class="req-headline">${headline}</p>
+            ${subDetails ? `<p class="req-notes">${subDetails}</p>` : ''}
+            <p class="req-who">${whoParts.join(' &middot; ')}</p>
+            ${req.assignedTech || req.techNotes ? `
+              <p class="req-tech-line">
+                ${req.assignedTech ? `<strong>Tech:</strong> ${escapeHtml(req.assignedTech)}` : ''}
+                ${req.assignedTech && req.techNotes ? ' &middot; ' : ''}
+                ${req.techNotes ? `<strong>Remarks:</strong> ${escapeHtml(req.techNotes)}` : ''}
+              </p>
+            ` : ''}
           </div>
-
-          <div class="req-detail-box">${detailsHtml}</div>
-
-          ${req.assignedTech || req.techNotes ? `
-            <div class="muted-text" style="margin-bottom:8px;">
-              ${req.assignedTech ? `<strong>Tech:</strong> ${escapeHtml(req.assignedTech)} ` : ''}
-              ${req.techNotes ? `&bull; <strong>Remarks:</strong> ${escapeHtml(req.techNotes)}` : ''}
-            </div>
-          ` : ''}
 
           ${adminActionsHtml}
         </article>
@@ -532,6 +591,24 @@ async function loadAdminData() {
     const data = await res.json();
     state.adminRequests = data.requests || [];
     state.inventory = data.inventory || [];
+
+    if (!adminInitialLoaded) {
+      state.adminRequests.forEach((r) => alertedBorrowIds.add(r.id));
+      adminInitialLoaded = true;
+    } else {
+      let hasNewBorrow = false;
+      for (const r of state.adminRequests) {
+        if (!alertedBorrowIds.has(r.id)) {
+          alertedBorrowIds.add(r.id);
+          if (r.type === 'borrow' && r.status === 'pending') {
+            hasNewBorrow = true;
+          }
+        }
+      }
+      if (hasNewBorrow) {
+        playBorrowAlertSound();
+      }
+    }
 
     $('#stat-pending').textContent = data.stats.pendingCount;
     $('#stat-borrowed').textContent = data.stats.activeBorrowCount;
@@ -685,6 +762,8 @@ async function removeInventoryItem(id, btn) {
 
 function logoutAdmin() {
   state.adminPin = '';
+  adminInitialLoaded = false;
+  alertedBorrowIds.clear();
   sessionStorage.removeItem('aths_av_pin');
   $('#admin-dashboard').classList.add('hidden');
   $('#admin-login-card').classList.remove('hidden');
@@ -913,8 +992,12 @@ document.addEventListener('DOMContentLoaded', () => {
   // Admin login & controls
   $('#admin-login-form').addEventListener('submit', (e) => {
     e.preventDefault();
+    unlockAlertAudio();
     verifyAdminPin($('#admin-pin-input').value.trim());
   });
+  document.addEventListener('pointerdown', () => {
+    if (state.adminPin) unlockAlertAudio();
+  }, { passive: true });
   $('#admin-refresh-btn').addEventListener('click', loadAdminData);
   $('#admin-logout-btn').addEventListener('click', logoutAdmin);
 
