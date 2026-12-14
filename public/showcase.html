@@ -1157,6 +1157,7 @@
     <button id="hud-bgm" class="hud-btn toggle-on">BGM</button>
     <button id="hud-sfx" class="hud-btn toggle-on">SFX</button>
     <button id="hud-aspect" class="hud-btn">16:9</button>
+    <button id="hud-export" class="hud-btn primary" title="Record & download 48s .webm video">Export Video</button>
     <button id="hud-hide" class="hud-btn" title="Press H to toggle">Hide UI</button>
   </div>
 
@@ -1192,6 +1193,8 @@
     let bgmStep = 0;
     let voSpeaking = false;
     let activeVoAudio = null;
+    let isExporting = false;
+    let activeRecorder = null;
     const firedCues = new Set();
 
     const stageContainer = document.getElementById('stage-container');
@@ -1208,6 +1211,7 @@
     const voBtn = document.getElementById('hud-vo');
     const bgmBtn = document.getElementById('hud-bgm');
     const sfxBtn = document.getElementById('hud-sfx');
+    const exportBtn = document.getElementById('hud-export');
 
     const VO_CUES = [
       { id: 'vo1', at: 0.4, end: 8.2, text: 'Meet the new Assumpta Technical High School AV Technician Portal. Just scan the classroom QR code to begin.' },
@@ -1759,9 +1763,18 @@
       if (isPlaying) {
         currentTime += dt;
         if (currentTime > DURATION) {
-          currentTime = 0;
-          firedCues.clear();
-          stopVoiceover();
+          if (isExporting && activeRecorder && activeRecorder.state === 'recording') {
+            currentTime = DURATION;
+            isPlaying = false;
+            playBtn.textContent = 'Play';
+            stopVoiceover();
+            updateBgmGain();
+            activeRecorder.stop();
+          } else {
+            currentTime = 0;
+            firedCues.clear();
+            stopVoiceover();
+          }
         }
       }
       renderFrame(currentTime);
@@ -1857,6 +1870,75 @@
     document.getElementById('hud-hide').addEventListener('click', () => {
       hud.classList.toggle('hidden-hud');
     });
+
+    async function exportShowcaseVideo() {
+      if (isExporting) return;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia || typeof MediaRecorder === 'undefined') {
+        alert('In-browser video export requires Chrome/Edge on desktop. On mobile, use your phone’s built-in Screen Recorder.');
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getDisplayMedia({
+          video: { frameRate: 60 },
+          audio: true,
+          preferCurrentTab: true
+        });
+        const candidates = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+        const mimeType = candidates.find((t) => MediaRecorder.isTypeSupported(t)) || '';
+        const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+        const chunks = [];
+
+        isExporting = true;
+        activeRecorder = recorder;
+        exportBtn.textContent = 'Recording...';
+        exportBtn.disabled = true;
+
+        recorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+        };
+        recorder.onstop = () => {
+          stream.getTracks().forEach((tr) => tr.stop());
+          isExporting = false;
+          activeRecorder = null;
+          exportBtn.textContent = 'Export Video';
+          exportBtn.disabled = false;
+          hud.classList.remove('hidden-hud');
+          isPlaying = false;
+          playBtn.textContent = 'Play';
+          stopVoiceover();
+          updateBgmGain();
+
+          if (chunks.length > 0) {
+            const blob = new Blob(chunks, { type: mimeType || 'video/webm' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `ATHS-AV-Portal-Showcase-${isVertical ? '9x16' : '16x9'}.webm`;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 10000);
+          }
+        };
+
+        const videoTrack = stream.getVideoTracks()[0];
+        if (videoTrack) {
+          videoTrack.onended = () => {
+            if (recorder.state === 'recording') recorder.stop();
+          };
+        }
+
+        hud.classList.add('hidden-hud');
+        recorder.start(250);
+        startPlayback(true);
+      } catch (err) {
+        isExporting = false;
+        activeRecorder = null;
+        exportBtn.textContent = 'Export Video';
+        exportBtn.disabled = false;
+        hud.classList.remove('hidden-hud');
+      }
+    }
+
+    exportBtn.addEventListener('click', exportShowcaseVideo);
 
     window.addEventListener('keydown', (e) => {
       if (e.code === 'Space') {
