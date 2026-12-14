@@ -607,8 +607,8 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 12px;
-      padding: 12px 24px 96px;
+      gap: 16px;
+      padding: 24px;
     }
     .trio-fan {
       position: relative;
@@ -678,39 +678,6 @@
       pointer-events: none;
       will-change: transform, opacity;
     }
-
-    /* Voiceover Captions */
-    .vo-caption-bar {
-      position: absolute;
-      left: 50%;
-      bottom: 24px;
-      transform: translateX(-50%);
-      z-index: 70;
-      max-width: 80%;
-      padding: 11px 22px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.8);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      color: #ffffff;
-      font-size: 15px;
-      font-weight: 600;
-      text-align: center;
-      line-height: 1.4;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.24);
-      opacity: 0;
-      transition: opacity 0.28s ease;
-      pointer-events: none;
-    }
-    .vertical .vo-caption-bar {
-      bottom: 92px;
-      max-width: 90%;
-      font-size: 17px;
-      border-radius: 20px;
-      padding: 12px 18px;
-    }
-    .vo-caption-bar.visible { opacity: 1; }
 
     /* Tap-to-Play Overlay */
     .start-overlay {
@@ -1128,7 +1095,6 @@
           <path d="M4 2L20 11.5L12.5 13.8L9.5 21L4 2Z" fill="#0f172a" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
         </svg>
         <div id="tap-ripple" class="tap-ripple"></div>
-        <div id="vo-caption" class="vo-caption-bar"></div>
       </div>
     </div>
   </div>
@@ -1204,7 +1170,6 @@
     const scrubber = document.getElementById('hud-scrubber');
     const timeLabel = document.getElementById('hud-time');
     const aspectBtn = document.getElementById('hud-aspect');
-    const voCaptionEl = document.getElementById('vo-caption');
     const startOverlay = document.getElementById('start-overlay');
     const chapterTextEl = document.getElementById('chapter-text');
     const chapterHeaderEl = document.getElementById('chapter-header');
@@ -1462,22 +1427,11 @@
     }
 
     function processAudioCues(t) {
-      let activeCaption = '';
       for (const cue of VO_CUES) {
-        if (t >= cue.at && t <= cue.end) {
-          activeCaption = cue.text;
-        }
         if (isPlaying && t >= cue.at && t < cue.at + 0.45 && !firedCues.has(cue.id)) {
           firedCues.add(cue.id);
           playVoClip(cue);
         }
-      }
-
-      if (activeCaption && voEnabled) {
-        voCaptionEl.textContent = activeCaption;
-        voCaptionEl.classList.add('visible');
-      } else {
-        voCaptionEl.classList.remove('visible');
       }
 
       if (isPlaying && audioUnlocked) {
