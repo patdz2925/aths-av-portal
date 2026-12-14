@@ -99,7 +99,7 @@ function isAdmin(req) {
 function computeInventoryWithAvailability(db) {
   const borrowedCounts = {};
   for (const r of db.requests) {
-    if (r.type === 'borrow' && (r.status === 'approved' || r.status === 'borrowed')) {
+    if (r.type === 'borrow' && (r.status === 'approved' || r.status === 'ready_pickup' || r.status === 'borrowed')) {
       for (const item of r.items || []) {
         borrowedCounts[item.id] = (borrowedCounts[item.id] || 0) + (Number(item.qty) || 1);
       }
@@ -273,7 +273,7 @@ app.get('/api/requests', (req, res) => {
 
   const stats = {
     pendingCount: requests.filter((r) => r.status === 'pending').length,
-    activeBorrowCount: requests.filter((r) => r.type === 'borrow' && (r.status === 'approved' || r.status === 'borrowed')).length,
+    activeBorrowCount: requests.filter((r) => r.type === 'borrow' && (r.status === 'approved' || r.status === 'ready_pickup' || r.status === 'borrowed')).length,
     activeTroubleshootCount: requests.filter((r) => r.type === 'troubleshoot' && (r.status === 'pending' || r.status === 'in_progress')).length,
     completedCount: requests.filter((r) => r.status === 'returned' || r.status === 'resolved').length
   };
@@ -291,7 +291,7 @@ app.patch('/api/requests/:id', (req, res) => {
     return res.status(404).json({ error: 'Request not found.' });
   }
 
-  const allowedStatuses = ['pending', 'approved', 'borrowed', 'in_progress', 'returned', 'resolved', 'declined'];
+  const allowedStatuses = ['pending', 'approved', 'ready_pickup', 'borrowed', 'in_progress', 'returned', 'resolved', 'declined'];
   const { status, assignedTech, techNotes } = req.body || {};
 
   if (status !== undefined) {

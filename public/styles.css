@@ -755,6 +755,7 @@ input:focus, textarea:focus, select:focus {
   text-transform: uppercase;
 }
 .status-pending { background: #fef3c7; color: #b45309; }
+.status-ready_pickup { background: #ede9fe; color: #6d28d9; }
 .status-approved, .status-borrowed, .status-in_progress { background: #dbeafe; color: #1d4ed8; }
 .status-returned, .status-resolved { background: #d1fae5; color: #047857; }
 .status-declined { background: #fee2e2; color: #b91c1c; }
@@ -806,6 +807,7 @@ input:focus, textarea:focus, select:focus {
   font-weight: 700;
   cursor: pointer;
 }
+.action-ready { background: #7c3aed; color: #ffffff; }
 .action-approve { background: var(--royal); color: #ffffff; }
 .action-complete { background: #10b981; color: #ffffff; }
 .action-decline { background: #fee2e2; color: #b91c1c; }

@@ -35,6 +35,7 @@ function formatStatus(status) {
   const map = {
     pending: 'Pending',
     approved: 'Approved',
+    ready_pickup: 'Ready for Pick Up at AV Tech',
     borrowed: 'Borrowed Out',
     in_progress: 'Tech Dispatched',
     returned: 'Returned',
@@ -307,8 +308,12 @@ function buildAdminActions(req) {
   const btns = [];
   if (req.type === 'borrow') {
     if (req.status === 'pending') {
-      btns.push(`<button class="action-chip action-approve" data-status="borrowed">Approve &amp; Release</button>`);
+      btns.push(`<button class="action-chip action-ready" data-status="ready_pickup">Ready for Pick Up</button>`);
+      btns.push(`<button class="action-chip action-approve" data-status="borrowed">Release Now</button>`);
       btns.push(`<button class="action-chip action-decline" data-status="declined">Decline</button>`);
+    } else if (req.status === 'ready_pickup') {
+      btns.push(`<button class="action-chip action-approve" data-status="borrowed">Mark Picked Up</button>`);
+      btns.push(`<button class="action-chip action-decline" data-status="declined">Cancel</button>`);
     } else if (req.status === 'approved' || req.status === 'borrowed') {
       btns.push(`<button class="action-chip action-complete" data-status="returned">Mark Returned</button>`);
     }
@@ -383,7 +388,7 @@ function renderFilteredAdminRequests() {
     if (f === 'pending') return r.status === 'pending';
     if (f === 'borrow') return r.type === 'borrow';
     if (f === 'troubleshoot') return r.type === 'troubleshoot';
-    if (f === 'active') return ['approved', 'borrowed', 'in_progress'].includes(r.status);
+    if (f === 'active') return ['approved', 'ready_pickup', 'borrowed', 'in_progress'].includes(r.status);
     if (f === 'completed') return ['returned', 'resolved', 'declined'].includes(r.status);
     return true;
   });
@@ -415,7 +420,7 @@ function logoutAdmin() {
 
 async function updateRequestStatus(id, status) {
   let assignedTech;
-  if (status === 'borrowed' || status === 'in_progress') {
+  if (status === 'ready_pickup' || status === 'borrowed' || status === 'in_progress') {
     assignedTech = prompt('Enter AV Technician Name (optional):', 'ATecHS AV Tech') ?? '';
   }
   await fetch(`/api/requests/${id}`, {
