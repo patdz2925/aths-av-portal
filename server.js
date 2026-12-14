@@ -378,13 +378,16 @@ app.patch('/api/requests/:id', (req, res) => {
 
 app.post('/api/requests/:id/cancel', (req, res) => {
   const cancelToken = String((req.body || {}).cancelToken || '').trim();
+  const ticketCode = String((req.body || {}).ticketCode || '').trim().toUpperCase();
   const db = readDb();
   const idx = db.requests.findIndex((r) => r.id === req.params.id);
   if (idx === -1) {
     return res.status(404).json({ error: 'Request not found.' });
   }
   const request = db.requests[idx];
-  if (!request.cancelToken || !cancelToken || request.cancelToken !== cancelToken) {
+  const tokenOk = request.cancelToken && cancelToken && request.cancelToken === cancelToken;
+  const legacyOk = !request.cancelToken && ticketCode && request.ticketCode.toUpperCase() === ticketCode;
+  if (!tokenOk && !legacyOk) {
     return res.status(403).json({ error: 'Only the device that submitted this request can cancel it.' });
   }
   if (request.status !== 'pending' && request.status !== 'ready_pickup') {

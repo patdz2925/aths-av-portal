@@ -521,12 +521,12 @@ function buildStudentActions(req) {
   const saved = getSavedTickets().find((t) => t.ticketCode === req.ticketCode && t.cancelToken);
   if (!saved) return '';
   return `<div class="req-actions-row">
-    <button type="button" class="action-chip action-decline" data-cancel-request="1" data-cancel-token="${escapeHtml(saved.cancelToken)}">Cancel Request</button>
+    <button type="button" class="action-chip action-decline" data-cancel-request="1" data-ticket="${escapeHtml(req.ticketCode)}" data-cancel-token="${escapeHtml(saved.cancelToken)}">Cancel Request</button>
     <span class="muted-text">No longer need it? Cancel so the gear or technician is free for others.</span>
   </div>`;
 }
 
-async function cancelOwnRequest(id, cancelToken, btn) {
+async function cancelOwnRequest(id, cancelToken, ticketCode, btn) {
   if (!btn.dataset.confirming) {
     btn.dataset.confirming = '1';
     const orig = btn.textContent;
@@ -545,7 +545,7 @@ async function cancelOwnRequest(id, cancelToken, btn) {
     const res = await fetch(`/api/requests/${encodeURIComponent(id)}/cancel`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ cancelToken })
+      body: JSON.stringify({ cancelToken, ticketCode })
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || 'Could not cancel this request.');
@@ -1045,7 +1045,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const btn = e.target.closest('[data-cancel-request]');
     if (!btn) return;
     const card = btn.closest('.request-card');
-    if (card) cancelOwnRequest(card.dataset.reqId, btn.dataset.cancelToken, btn);
+    if (card) cancelOwnRequest(card.dataset.reqId, btn.dataset.cancelToken, btn.dataset.ticket, btn);
   });
   $('#saved-tickets-bar').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-saved-code]');
