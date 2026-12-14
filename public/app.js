@@ -213,16 +213,16 @@ function setRequesterRole(role) {
 
   if (role === 'student') {
     sectionLabel.innerHTML = 'Section <span class="req">*</span>';
-    sectionInput.placeholder = 'e.g. 12-2';
+    sectionInput.placeholder = '';
     teacherStar.classList.remove('hidden');
     teacherInput.required = true;
-    teacherInput.placeholder = 'e.g. Mr. Santos / Ms. Reyes';
+    teacherInput.placeholder = '';
   } else {
     sectionLabel.innerHTML = 'Department / Faculty <span class="req">*</span>';
-    sectionInput.placeholder = 'e.g. SHS Faculty / Science Dept';
+    sectionInput.placeholder = '';
     teacherStar.classList.add('hidden');
     teacherInput.required = false;
-    teacherInput.placeholder = 'Optional (if same as requester)';
+    teacherInput.placeholder = 'Optional';
   }
 }
 

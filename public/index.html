@@ -163,29 +163,29 @@
               <div class="fields-grid">
                 <div class="field-group">
                   <label class="field-label" for="idNumber">ID Number <span class="req">*</span></label>
-                  <input type="text" id="idNumber" name="idNumber" placeholder="e.g. 16-2116" required />
+                  <input type="text" id="idNumber" name="idNumber" required />
                 </div>
 
                 <div class="field-group">
                   <label class="field-label" for="section" id="section-label">Section <span class="req">*</span></label>
-                  <input type="text" id="section" name="section" placeholder="e.g. 12-2" required />
+                  <input type="text" id="section" name="section" required />
                 </div>
 
                 <div class="field-group full-span">
                   <label class="field-label" for="fullName">Full Name <span class="req">*</span></label>
-                  <input type="text" id="fullName" name="fullName" placeholder="e.g. Juan Dela Cruz" required />
+                  <input type="text" id="fullName" name="fullName" required />
                 </div>
 
                 <div class="field-group" id="teacher-charge-group">
                   <label class="field-label" for="teacherInCharge">
                     Teacher-in-Charge <span class="req" id="teacher-req-star">*</span>
                   </label>
-                  <input type="text" id="teacherInCharge" name="teacherInCharge" placeholder="e.g. Mr. Santos / Ms. Reyes" required />
+                  <input type="text" id="teacherInCharge" name="teacherInCharge" required />
                 </div>
 
                 <div class="field-group">
                   <label class="field-label" for="room">Room / Location <span class="req">*</span></label>
-                  <input type="text" id="room" name="room" placeholder="e.g. Room 304 / AVR" required />
+                  <input type="text" id="room" name="room" required />
                 </div>
               </div>
 
@@ -199,11 +199,11 @@
                 <div class="fields-grid">
                   <div class="field-group">
                     <label class="field-label" for="returnTime">Expected Return Time</label>
-                    <input type="text" id="returnTime" name="returnTime" placeholder="e.g. 3:30 PM / End of Period" />
+                    <input type="text" id="returnTime" name="returnTime" />
                   </div>
                   <div class="field-group">
                     <label class="field-label" for="purpose">Purpose / Subject</label>
-                    <input type="text" id="purpose" name="purpose" placeholder="e.g. Oral Recitation / Reporting" />
+                    <input type="text" id="purpose" name="purpose" />
                   </div>
                 </div>
               </div>
@@ -232,7 +232,7 @@
                   </div>
                   <div class="field-group full-span">
                     <label class="field-label" for="description">Additional Details</label>
-                    <textarea id="description" name="description" rows="2" placeholder="Describe what happened (e.g., HDMI port 1 is loose, screen is black)..."></textarea>
+                    <textarea id="description" name="description" rows="2"></textarea>
                   </div>
                 </div>
               </div>
@@ -273,7 +273,7 @@
           </div>
 
           <form id="track-form" class="search-bar-row">
-            <input type="text" id="track-query" placeholder="Enter ID No. (16-2116) or Ticket Code (AV-1001)" required />
+            <input type="text" id="track-query" placeholder="Enter ID Number or Ticket Code" required />
             <button type="submit" class="btn-primary">Search</button>
           </form>
 
