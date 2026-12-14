@@ -351,7 +351,7 @@ app.patch('/api/requests/:id', (req, res) => {
     return res.status(404).json({ error: 'Request not found.' });
   }
 
-  const allowedStatuses = ['pending', 'approved', 'ready_pickup', 'borrowed', 'in_progress', 'returned', 'resolved', 'declined'];
+  const allowedStatuses = ['pending', 'approved', 'ready_pickup', 'borrowed', 'in_progress', 'returned', 'resolved', 'declined', 'cancelled'];
   const { status, assignedTech, techNotes } = req.body || {};
 
   if (status !== undefined) {
@@ -371,6 +371,30 @@ app.patch('/api/requests/:id', (req, res) => {
   writeDb(db);
   broadcastUpdate('requests_updated', { action: 'updated', id: req.params.id, status: db.requests[idx].status });
   res.json({ request: db.requests[idx] });
+});
+
+app.post('/api/requests/:id/cancel', (req, res) => {
+  const ticketCode = String((req.body || {}).ticketCode || '').trim().toUpperCase();
+  const db = readDb();
+  const idx = db.requests.findIndex((r) => r.id === req.params.id);
+  if (idx === -1) {
+    return res.status(404).json({ error: 'Request not found.' });
+  }
+  const request = db.requests[idx];
+  if (!ticketCode || request.ticketCode.toUpperCase() !== ticketCode) {
+    return res.status(403).json({ error: 'Ticket code does not match this request.' });
+  }
+  if (request.status !== 'pending' && request.status !== 'ready_pickup') {
+    return res.status(409).json({
+      error: 'This request can no longer be cancelled because a technician is already handling it. Please contact the AV Tech.'
+    });
+  }
+  request.status = 'cancelled';
+  request.techNotes = request.techNotes || 'Cancelled by requester.';
+  request.updatedAt = new Date().toISOString();
+  writeDb(db);
+  broadcastUpdate('requests_updated', { action: 'cancelled', id: request.id, ticketCode: request.ticketCode });
+  res.json({ request });
 });
 
 app.delete('/api/requests/:id', (req, res) => {

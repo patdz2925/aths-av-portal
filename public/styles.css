@@ -786,7 +786,7 @@ input:focus, textarea:focus, select:focus {
 .status-ready_pickup { background: #ede9fe; color: #6d28d9; }
 .status-approved, .status-borrowed, .status-in_progress { background: #dbeafe; color: #1d4ed8; }
 .status-returned, .status-resolved { background: #d1fae5; color: #047857; }
-.status-declined { background: #fee2e2; color: #b91c1c; }
+.status-declined, .status-cancelled { background: #fee2e2; color: #b91c1c; }
 
 .urgent-tag {
   font-size: 11px;

@@ -141,7 +141,8 @@ function formatStatus(status) {
     in_progress: 'Tech Dispatched',
     returned: 'Returned',
     resolved: 'Resolved',
-    declined: 'Declined'
+    declined: 'Declined',
+    cancelled: 'Cancelled'
   };
   return map[status] || status;
 }
@@ -476,7 +477,7 @@ function renderRequestList(container, list, isAdminView) {
         showTeacher ? `Teacher: ${escapeHtml(req.teacherInCharge)}` : ''
       ].filter(Boolean);
 
-      const adminActionsHtml = isAdminView ? buildAdminActions(req) : '';
+      const adminActionsHtml = isAdminView ? buildAdminActions(req) : buildStudentActions(req);
 
       return `
         <article class="request-card ${req.urgency === 'urgent' ? 'is-urgent' : ''}" data-req-id="${req.id}">
@@ -512,6 +513,55 @@ function renderRequestList(container, list, isAdminView) {
       `;
     })
     .join('');
+}
+
+function buildStudentActions(req) {
+  if (req.status !== 'pending' && req.status !== 'ready_pickup') return '';
+  return `<div class="req-actions-row">
+    <button type="button" class="action-chip action-decline" data-cancel-request="1" data-ticket="${escapeHtml(req.ticketCode)}">Cancel Request</button>
+    <span class="muted-text">No longer need it? Cancel so the gear or technician is free for others.</span>
+  </div>`;
+}
+
+async function cancelOwnRequest(id, ticketCode, btn) {
+  if (!btn.dataset.confirming) {
+    btn.dataset.confirming = '1';
+    const orig = btn.textContent;
+    btn.textContent = 'Tap again to confirm';
+    setTimeout(() => {
+      if (btn.isConnected && btn.dataset.confirming) {
+        delete btn.dataset.confirming;
+        btn.textContent = orig;
+      }
+    }, 4000);
+    return;
+  }
+  btn.disabled = true;
+  btn.textContent = 'Cancelling...';
+  try {
+    const res = await fetch(`/api/requests/${encodeURIComponent(id)}/cancel`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ticketCode })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Could not cancel this request.');
+    loadInventory();
+    if (state.lastTrackQuery) runTrackSearch(state.lastTrackQuery);
+  } catch (err) {
+    btn.disabled = false;
+    delete btn.dataset.confirming;
+    btn.textContent = 'Cancel Request';
+    const row = btn.closest('.req-actions-row');
+    if (row && !row.querySelector('.cancel-error')) {
+      const msg = document.createElement('p');
+      msg.className = 'cancel-error muted-text';
+      msg.setAttribute('role', 'alert');
+      msg.style.color = '#b91c1c';
+      msg.textContent = err.message;
+      row.appendChild(msg);
+    }
+  }
 }
 
 function buildAdminActions(req) {
@@ -640,7 +690,7 @@ function renderFilteredAdminRequests() {
     if (f === 'borrow' && r.type !== 'borrow') return false;
     if (f === 'troubleshoot' && r.type !== 'troubleshoot') return false;
     if (f === 'active' && !['approved', 'ready_pickup', 'borrowed', 'in_progress'].includes(r.status)) return false;
-    if (f === 'completed' && !['returned', 'resolved', 'declined'].includes(r.status)) return false;
+    if (f === 'completed' && !['returned', 'resolved', 'declined', 'cancelled'].includes(r.status)) return false;
     if (q) {
       const hay = `${r.ticketCode} ${r.fullName} ${r.section} ${r.room} ${r.teacherInCharge || ''}`.toLowerCase();
       if (!hay.includes(q)) return false;
@@ -987,6 +1037,12 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#track-form').addEventListener('submit', (e) => {
     e.preventDefault();
     runTrackSearch($('#track-query').value);
+  });
+  $('#track-results').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-cancel-request]');
+    if (!btn) return;
+    const card = btn.closest('.request-card');
+    if (card) cancelOwnRequest(card.dataset.reqId, btn.dataset.ticket, btn);
   });
   $('#saved-tickets-bar').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-saved-code]');
