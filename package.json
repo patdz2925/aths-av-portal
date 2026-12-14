@@ -1,0 +1,23 @@
+{
+  "name": "aths-av-system",
+  "version": "1.0.0",
+  "description": "Assumpta Technical High School AV Technician Request & Equipment Borrowing System by ATecHS Society",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "aths",
+    "av-technician",
+    "borrowing",
+    "troubleshooting",
+    "atechs"
+  ],
+  "author": "ATecHS Society",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "express": "^5.2.1",
+    "qrcode": "^1.5.4"
+  }
+}

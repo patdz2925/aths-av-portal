@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ATHS AV Technician Portal | ATecHS Society</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-orb orb-1" aria-hidden="true"></div>
+  <div class="bg-orb orb-2" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-header glass-card">
+      <div class="brand-left">
+        <div class="logo-ring school-ring">
+          <img src="assets/aths-logo.jpg" alt="Assumpta Technical High School Logo" />
+        </div>
+        <div class="brand-text">
+          <span class="school-kicker">Assumpta Technical High School</span>
+          <h1 class="app-title">AV Technician Portal</h1>
+        </div>
+      </div>
+
+      <!-- Desktop Navigation -->
+      <nav class="desktop-nav" aria-label="Main navigation">
+        <button class="nav-btn active" data-tab="home">Home</button>
+        <button class="nav-btn" data-tab="request">New Request</button>
+        <button class="nav-btn" data-tab="track">Track Status</button>
+        <button class="nav-btn" data-tab="admin">AV Tech Admin</button>
+      </nav>
+
+      <div class="brand-right" title="Created by ATecHS Society">
+        <div class="atechs-pill">
+          <div class="logo-ring atechs-ring">
+            <img src="assets/atechs-logo.jpg" alt="ATecHS Society Logo" />
+          </div>
+          <div class="atechs-text">
+            <span class="atechs-by">Built by</span>
+            <span class="atechs-name">ATecHS Society</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- HOME TAB -->
+      <section id="tab-home" class="tab-panel active">
+        <div class="hero-grid">
+          <div class="hero-intro">
+            <span class="pill-badge blue-pill">QR Request &amp; Borrowing System</span>
+            <h2 class="hero-heading">Need AV gear or<br />TV support?</h2>
+            <p class="hero-sub">
+              Students &amp; teachers can borrow HDMI cables, speakers, mics, or request classroom TV troubleshooting in seconds.
+            </p>
+            <div class="hero-cta-row">
+              <button class="btn-primary" id="hero-borrow-btn">
+                <span>Borrow Equipment</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              </button>
+              <button class="btn-secondary" id="hero-trouble-btn">
+                <span>Report TV Issue</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Metric Cards (Inspired by reference UI) -->
+          <div class="metric-pair">
+            <div class="metric-card tinted-blue">
+              <div class="metric-icon-circle blue-circle">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 3h-8l-2 4h12z"/></svg>
+              </div>
+              <div class="metric-value-row">
+                <span class="metric-num" id="home-avail-count">--</span>
+                <span class="metric-unit">Items</span>
+              </div>
+              <p class="metric-label">AV Gear Available Now</p>
+            </div>
+
+            <div class="metric-card white-card">
+              <div class="metric-icon-circle soft-circle">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+              </div>
+              <div class="metric-value-row">
+                <span class="metric-num" id="home-types-count">7</span>
+                <span class="metric-unit">Categories</span>
+              </div>
+              <p class="metric-label">TV, Audio, Cables &amp; Power</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Action Feature Cards -->
+        <div class="action-cards-grid">
+          <button class="feature-card striped-card" data-quick-request="borrow">
+            <div class="feature-card-top">
+              <span class="pill-badge white-pill">Equipment</span>
+              <span class="arrow-circle">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+              </span>
+            </div>
+            <h3>Borrow HDMI, Speakers &amp; Gear</h3>
+            <p>Requires ID No., Section, Name &amp; Teacher-in-Charge.</p>
+          </button>
+
+          <button class="feature-card royal-card" data-quick-request="troubleshoot">
+            <div class="feature-card-top">
+              <span class="pill-badge glass-pill">Support</span>
+              <span class="arrow-circle light-arrow">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+              </span>
+            </div>
+            <h3>Classroom TV Troubleshooting</h3>
+            <p>No signal, no audio, or display issues? Dispatch an AV Tech.</p>
+          </button>
+        </div>
+
+        <!-- Live Equipment Availability Strip -->
+        <div class="glass-card section-card">
+          <div class="section-header-row">
+            <div>
+              <h3>Live Equipment Availability</h3>
+              <p class="muted-text">Updated automatically when items are borrowed or returned</p>
+            </div>
+            <button class="text-link-btn" data-tab-jump="request">Request Item &rarr;</button>
+          </div>
+          <div id="home-inventory-grid" class="inventory-chips-grid"></div>
+        </div>
+      </section>
+
+      <!-- REQUEST TAB -->
+      <section id="tab-request" class="tab-panel">
+        <div class="form-layout">
+          <div class="glass-card form-card">
+            <div class="form-header">
+              <div>
+                <span class="pill-badge blue-pill">Assumpta Technical High School</span>
+                <h2>Submit AV Request</h2>
+              </div>
+              <div class="segmented-control" role="tablist" aria-label="Request Type">
+                <button type="button" class="seg-btn active" data-req-type="borrow">Borrow Gear</button>
+                <button type="button" class="seg-btn" data-req-type="troubleshoot">TV Troubleshoot</button>
+              </div>
+            </div>
+
+            <form id="av-request-form" novalidate>
+              <!-- Borrower / Requester Role -->
+              <div class="field-group">
+                <label class="field-label">I am a</label>
+                <div class="role-pills">
+                  <button type="button" class="role-pill active" data-role="student">Student</button>
+                  <button type="button" class="role-pill" data-role="teacher">Teacher / Faculty</button>
+                </div>
+              </div>
+
+              <!-- Identity Grid -->
+              <div class="fields-grid">
+                <div class="field-group">
+                  <label class="field-label" for="idNumber">ID Number <span class="req">*</span></label>
+                  <input type="text" id="idNumber" name="idNumber" placeholder="e.g. 16-2116" required />
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="section" id="section-label">Section <span class="req">*</span></label>
+                  <input type="text" id="section" name="section" placeholder="e.g. 12-2" required />
+                </div>
+
+                <div class="field-group full-span">
+                  <label class="field-label" for="fullName">Full Name <span class="req">*</span></label>
+                  <input type="text" id="fullName" name="fullName" placeholder="e.g. Juan Dela Cruz" required />
+                </div>
+
+                <div class="field-group" id="teacher-charge-group">
+                  <label class="field-label" for="teacherInCharge">
+                    Teacher-in-Charge <span class="req" id="teacher-req-star">*</span>
+                  </label>
+                  <input type="text" id="teacherInCharge" name="teacherInCharge" placeholder="e.g. Mr. Santos / Ms. Reyes" required />
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="room">Room / Location <span class="req">*</span></label>
+                  <input type="text" id="room" name="room" placeholder="e.g. Room 304 / AVR" required />
+                </div>
+              </div>
+
+              <!-- BORROW-SPECIFIC FIELDS -->
+              <div id="borrow-fields">
+                <div class="field-group">
+                  <label class="field-label">Select Equipment to Borrow <span class="req">*</span></label>
+                  <div id="equipment-selector" class="equipment-selector-grid"></div>
+                </div>
+
+                <div class="fields-grid">
+                  <div class="field-group">
+                    <label class="field-label" for="returnTime">Expected Return Time</label>
+                    <input type="text" id="returnTime" name="returnTime" placeholder="e.g. 3:30 PM / End of Period" />
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="purpose">Purpose / Subject</label>
+                    <input type="text" id="purpose" name="purpose" placeholder="e.g. Oral Recitation / Reporting" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- TROUBLESHOOT-SPECIFIC FIELDS -->
+              <div id="troubleshoot-fields" class="hidden">
+                <div class="field-group">
+                  <label class="field-label">TV / AV Issue Type <span class="req">*</span></label>
+                  <div class="issue-chips" id="issue-chips">
+                    <button type="button" class="chip-btn" data-issue="No Display / HDMI Signal">No Display / HDMI Signal</button>
+                    <button type="button" class="chip-btn" data-issue="No Audio / Speaker Issue">No Audio / Speaker Issue</button>
+                    <button type="button" class="chip-btn" data-issue="TV Won't Turn On">TV Won't Turn On</button>
+                    <button type="button" class="chip-btn" data-issue="Remote / Input Source Stuck">Remote / Input Stuck</button>
+                    <button type="button" class="chip-btn" data-issue="Projector / Mic Setup">Projector / Mic Setup</button>
+                    <button type="button" class="chip-btn" data-issue="Other AV Issue">Other AV Issue</button>
+                  </div>
+                </div>
+
+                <div class="fields-grid">
+                  <div class="field-group">
+                    <label class="field-label">Urgency</label>
+                    <div class="role-pills">
+                      <button type="button" class="urgency-pill active" data-urgency="normal">Normal</button>
+                      <button type="button" class="urgency-pill" data-urgency="urgent">Urgent (Class Ongoing)</button>
+                    </div>
+                  </div>
+                  <div class="field-group full-span">
+                    <label class="field-label" for="description">Additional Details</label>
+                    <textarea id="description" name="description" rows="2" placeholder="Describe what happened (e.g., HDMI port 1 is loose, screen is black)..."></textarea>
+                  </div>
+                </div>
+              </div>
+
+              <div id="form-error" class="alert-box error hidden"></div>
+
+              <button type="submit" class="btn-primary btn-full" id="submit-request-btn">
+                Submit Request to AV Technicians
+              </button>
+            </form>
+          </div>
+
+          <!-- Success Ticket Card -->
+          <div id="ticket-success-card" class="glass-card success-card hidden">
+            <div class="success-icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+            </div>
+            <span class="pill-badge blue-pill">Request Submitted</span>
+            <h2 id="success-ticket-code">AV-1003</h2>
+            <p class="muted-text" id="success-summary">Your request has been sent to the ATHS AV Technicians.</p>
+            <div class="success-actions">
+              <button type="button" class="btn-primary" id="track-new-ticket-btn">Track This Request</button>
+              <button type="button" class="btn-secondary" id="submit-another-btn">Submit Another</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TRACK STATUS TAB -->
+      <section id="tab-track" class="tab-panel">
+        <div class="glass-card section-card">
+          <div class="section-header-row">
+            <div>
+              <span class="pill-badge blue-pill">Live Lookup</span>
+              <h2>Track Your Request</h2>
+              <p class="muted-text">Enter your School ID Number (e.g. <code>16-2116</code>) or Ticket Code (e.g. <code>AV-1001</code>).</p>
+            </div>
+          </div>
+
+          <form id="track-form" class="search-bar-row">
+            <input type="text" id="track-query" placeholder="Enter ID No. (16-2116) or Ticket Code (AV-1001)" required />
+            <button type="submit" class="btn-primary">Search</button>
+          </form>
+
+          <div id="track-results" class="requests-list">
+            <div class="empty-state">
+              <p>Enter your ID Number or Ticket Code above to view live approval, borrowing, or repair status.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ADMIN TAB -->
+      <section id="tab-admin" class="tab-panel">
+        <!-- Admin Login Gate -->
+        <div id="admin-login-card" class="glass-card admin-login-card">
+          <div class="atechs-login-logos">
+            <div class="logo-ring school-ring sm"><img src="assets/aths-logo.jpg" alt="ATHS" /></div>
+            <div class="logo-ring atechs-ring sm"><img src="assets/atechs-logo.jpg" alt="ATecHS Society" /></div>
+          </div>
+          <span class="pill-badge blue-pill">AV Technicians Only</span>
+          <h2>Admin Panel Access</h2>
+          <p class="muted-text">Enter the AV Technician PIN to manage requests, borrowed gear, and QR codes.</p>
+          <form id="admin-login-form" class="pin-form">
+            <input type="password" id="admin-pin-input" placeholder="Enter PIN (default: 1970)" required />
+            <button type="submit" class="btn-primary">Unlock Panel</button>
+          </form>
+          <div id="admin-login-error" class="alert-box error hidden"></div>
+        </div>
+
+        <!-- Admin Dashboard -->
+        <div id="admin-dashboard" class="hidden">
+          <div class="admin-top-bar">
+            <div>
+              <span class="pill-badge blue-pill">ATecHS Society &bull; AV Tech Console</span>
+              <h2>Requests &amp; Operations</h2>
+            </div>
+            <div class="admin-top-actions">
+              <button class="btn-secondary btn-sm" id="admin-refresh-btn">Refresh</button>
+              <button class="btn-secondary btn-sm" id="admin-logout-btn">Lock</button>
+            </div>
+          </div>
+
+          <!-- Stats Row -->
+          <div class="stats-grid-4">
+            <div class="metric-card tinted-blue">
+              <span class="metric-num" id="stat-pending">0</span>
+              <p class="metric-label">Pending Approval</p>
+            </div>
+            <div class="metric-card white-card">
+              <span class="metric-num" id="stat-borrowed">0</span>
+              <p class="metric-label">Items Borrowed Out</p>
+            </div>
+            <div class="metric-card white-card">
+              <span class="metric-num" id="stat-trouble">0</span>
+              <p class="metric-label">Active TV Issues</p>
+            </div>
+            <div class="metric-card white-card">
+              <span class="metric-num" id="stat-completed">0</span>
+              <p class="metric-label">Returned / Resolved</p>
+            </div>
+          </div>
+
+          <!-- Admin Sub-Navigation -->
+          <div class="admin-subnav">
+            <button class="subnav-btn active" data-admin-view="requests">Requests Queue</button>
+            <button class="subnav-btn" data-admin-view="inventory">Equipment Inventory</button>
+            <button class="subnav-btn" data-admin-view="qr">QR Code Poster</button>
+          </div>
+
+          <!-- View 1: Requests Queue -->
+          <div id="admin-view-requests" class="admin-subview active">
+            <div class="filter-pills-row">
+              <button class="filter-pill active" data-filter="all">All</button>
+              <button class="filter-pill" data-filter="pending">Pending</button>
+              <button class="filter-pill" data-filter="borrow">Borrowing</button>
+              <button class="filter-pill" data-filter="troubleshoot">TV Troubleshoot</button>
+              <button class="filter-pill" data-filter="active">Active / Out</button>
+              <button class="filter-pill" data-filter="completed">Completed</button>
+            </div>
+            <div id="admin-requests-list" class="requests-list"></div>
+          </div>
+
+          <!-- View 2: Inventory -->
+          <div id="admin-view-inventory" class="admin-subview hidden">
+            <div class="glass-card section-card">
+              <h3>Equipment Stock &amp; Borrowed Counts</h3>
+              <div id="admin-inventory-table" class="inventory-admin-grid"></div>
+            </div>
+          </div>
+
+          <!-- View 3: QR Code Poster Generator -->
+          <div id="admin-view-qr" class="admin-subview hidden">
+            <div class="qr-layout">
+              <div class="glass-card section-card">
+                <h3>QR Code Link Settings</h3>
+                <p class="muted-text">
+                  Students and teachers scan this QR code with their phone camera to open the request portal.
+                  When you publish the site online, paste your public URL below or it will use the current address automatically.
+                </p>
+                <div class="field-group">
+                  <label class="field-label" for="qr-url-input">Portal URL</label>
+                  <input type="url" id="qr-url-input" />
+                </div>
+                <div id="lan-suggestions" class="lan-chips"></div>
+                <div class="qr-actions">
+                  <button type="button" class="btn-primary" id="print-qr-btn">Print QR Poster</button>
+                  <button type="button" class="btn-secondary" id="download-qr-btn">Download QR PNG</button>
+                </div>
+              </div>
+
+              <!-- Printable Poster Preview -->
+              <div id="printable-poster" class="glass-card poster-card">
+                <div class="poster-logos">
+                  <div class="logo-ring school-ring"><img src="assets/aths-logo.jpg" alt="ATHS Logo" /></div>
+                  <div class="logo-ring atechs-ring"><img src="assets/atechs-logo.jpg" alt="ATecHS Society Logo" /></div>
+                </div>
+                <span class="pill-badge blue-pill">Assumpta Technical High School</span>
+                <h3>AV Technician Request Portal</h3>
+                <p>Scan to borrow HDMI, speakers, mics, or report classroom TV issues.</p>
+                <div class="qr-canvas-wrap">
+                  <img id="qr-image" alt="QR Code for ATHS AV Technician Portal" width="210" height="210" />
+                </div>
+                <div class="poster-requirements">
+                  <strong>Required before borrowing:</strong>
+                  <span>ID No. &bull; Section &bull; Full Name &bull; Teacher-in-Charge</span>
+                </div>
+                <p class="poster-credit">Powered by <strong>ATecHS Society</strong></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Floating Bottom Pill Nav (Mobile & Tablet, inspired by reference UI) -->
+    <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+      <button class="mob-nav-btn active" data-tab="home" aria-label="Home">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Home</span>
+      </button>
+      <button class="mob-nav-btn" data-tab="request" aria-label="Request">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="10"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
+        <span>Request</span>
+      </button>
+      <button class="mob-nav-btn" data-tab="track" aria-label="Track">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <span>Track</span>
+      </button>
+      <button class="mob-nav-btn" data-tab="admin" aria-label="Admin">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span>Admin</span>
+      </button>
+    </nav>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

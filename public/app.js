@@ -1,0 +1,615 @@
+const state = {
+  activeTab: 'home',
+  requestType: 'borrow',
+  requesterRole: 'student',
+  urgency: 'normal',
+  selectedIssue: '',
+  selectedItems: {}, // { itemId: qty }
+  inventory: [],
+  adminPin: sessionStorage.getItem('aths_av_pin') || '',
+  adminFilter: 'all',
+  adminRequests: [],
+  lastTicketCode: ''
+};
+
+// --- Helpers ---
+function $(selector) {
+  return document.querySelector(selector);
+}
+function $$(selector) {
+  return Array.from(document.querySelectorAll(selector));
+}
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+function formatTime(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return d.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+}
+function formatStatus(status) {
+  const map = {
+    pending: 'Pending',
+    approved: 'Approved',
+    borrowed: 'Borrowed Out',
+    in_progress: 'Tech Dispatched',
+    returned: 'Returned',
+    resolved: 'Resolved',
+    declined: 'Declined'
+  };
+  return map[status] || status;
+}
+
+// --- Navigation ---
+function switchTab(tabName) {
+  state.activeTab = tabName;
+  $$('.tab-panel').forEach((p) => p.classList.remove('active'));
+  $(`#tab-${tabName}`)?.classList.add('active');
+
+  $$('.nav-btn, .mob-nav-btn').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.tab === tabName);
+  });
+
+  if (tabName === 'home' || tabName === 'request') {
+    loadInventory();
+  }
+  if (tabName === 'admin' && state.adminPin) {
+    loadAdminData();
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function openRequestForm(type) {
+  setRequestType(type);
+  $('#ticket-success-card').classList.add('hidden');
+  $('#av-request-form').closest('.form-card').classList.remove('hidden');
+  switchTab('request');
+}
+
+// --- Inventory ---
+async function loadInventory() {
+  try {
+    const res = await fetch('/api/inventory');
+    const data = await res.json();
+    state.inventory = data.inventory || [];
+    renderHomeInventory();
+    renderEquipmentSelector();
+  } catch (err) {
+    console.error('Failed to load inventory:', err);
+  }
+}
+
+function renderHomeInventory() {
+  const grid = $('#home-inventory-grid');
+  const totalAvail = state.inventory.reduce((acc, item) => acc + item.availableQty, 0);
+  $('#home-avail-count').textContent = totalAvail;
+  $('#home-types-count').textContent = state.inventory.length;
+
+  grid.innerHTML = state.inventory
+    .map((item) => {
+      const cls = item.availableQty === 0 ? 'none' : item.availableQty <= 2 ? 'low' : '';
+      return `
+        <div class="inv-chip">
+          <span class="inv-chip-name">${escapeHtml(item.name)}</span>
+          <span class="inv-chip-count ${cls}">${item.availableQty} / ${item.totalQty} available</span>
+        </div>
+      `;
+    })
+    .join('');
+}
+
+function renderEquipmentSelector() {
+  const container = $('#equipment-selector');
+  container.innerHTML = state.inventory
+    .map((item) => {
+      const qty = state.selectedItems[item.id] || 0;
+      const disabledPlus = qty >= item.availableQty;
+      const disabledMinus = qty <= 0;
+      return `
+        <div class="equip-item-row ${qty > 0 ? 'selected' : ''}">
+          <div class="equip-info">
+            <strong>${escapeHtml(item.name)}</strong>
+            <span>${item.availableQty} available</span>
+          </div>
+          <div class="qty-stepper">
+            <button type="button" class="qty-btn" data-qty-id="${item.id}" data-delta="-1" ${disabledMinus ? 'disabled' : ''}>-</button>
+            <span class="qty-val">${qty}</span>
+            <button type="button" class="qty-btn" data-qty-id="${item.id}" data-delta="1" ${disabledPlus ? 'disabled' : ''}>+</button>
+          </div>
+        </div>
+      `;
+    })
+    .join('');
+}
+
+// --- Request Form ---
+function setRequestType(type) {
+  state.requestType = type;
+  $$('.seg-btn').forEach((b) => b.classList.toggle('active', b.dataset.reqType === type));
+  $('#borrow-fields').classList.toggle('hidden', type !== 'borrow');
+  $('#troubleshoot-fields').classList.toggle('hidden', type !== 'troubleshoot');
+}
+
+function setRequesterRole(role) {
+  state.requesterRole = role;
+  $$('.role-pill').forEach((b) => b.classList.toggle('active', b.dataset.role === role));
+  const sectionLabel = $('#section-label');
+  const sectionInput = $('#section');
+  const teacherStar = $('#teacher-req-star');
+  const teacherInput = $('#teacherInCharge');
+
+  if (role === 'student') {
+    sectionLabel.innerHTML = 'Section <span class="req">*</span>';
+    sectionInput.placeholder = 'e.g. 12-2';
+    teacherStar.classList.remove('hidden');
+    teacherInput.required = true;
+    teacherInput.placeholder = 'e.g. Mr. Santos / Ms. Reyes';
+  } else {
+    sectionLabel.innerHTML = 'Department / Faculty <span class="req">*</span>';
+    sectionInput.placeholder = 'e.g. SHS Faculty / Science Dept';
+    teacherStar.classList.add('hidden');
+    teacherInput.required = false;
+    teacherInput.placeholder = 'Optional (if same as requester)';
+  }
+}
+
+async function handleRequestSubmit(e) {
+  e.preventDefault();
+  const errBox = $('#form-error');
+  errBox.classList.add('hidden');
+
+  const idNumber = $('#idNumber').value.trim();
+  const section = $('#section').value.trim();
+  const fullName = $('#fullName').value.trim();
+  const teacherInCharge = $('#teacherInCharge').value.trim();
+  const room = $('#room').value.trim();
+
+  const payload = {
+    type: state.requestType,
+    requesterRole: state.requesterRole,
+    idNumber,
+    section,
+    fullName,
+    teacherInCharge,
+    room
+  };
+
+  if (state.requestType === 'borrow') {
+    const items = Object.entries(state.selectedItems)
+      .filter(([, qty]) => qty > 0)
+      .map(([id, qty]) => {
+        const inv = state.inventory.find((i) => i.id === id);
+        return { id, name: inv ? inv.name : id, qty };
+      });
+    payload.items = items;
+    payload.returnTime = $('#returnTime').value.trim();
+    payload.purpose = $('#purpose').value.trim();
+  } else {
+    payload.issueType = state.selectedIssue;
+    payload.urgency = state.urgency;
+    payload.description = $('#description').value.trim();
+  }
+
+  const submitBtn = $('#submit-request-btn');
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Submitting...';
+
+  try {
+    const res = await fetch('/api/requests', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error || 'Could not submit request.');
+    }
+
+    state.lastTicketCode = data.request.ticketCode;
+    $('#success-ticket-code').textContent = data.request.ticketCode;
+    $('#success-summary').textContent = `${data.request.fullName} (${data.request.idNumber} • ${data.request.section}) — ${data.request.room}`;
+
+    $('#av-request-form').reset();
+    state.selectedItems = {};
+    state.selectedIssue = '';
+    $$('#issue-chips .chip-btn').forEach((c) => c.classList.remove('active'));
+    setRequesterRole('student');
+    renderEquipmentSelector();
+
+    $('#av-request-form').closest('.form-card').classList.add('hidden');
+    $('#ticket-success-card').classList.remove('hidden');
+    loadInventory();
+  } catch (err) {
+    errBox.textContent = err.message;
+    errBox.classList.remove('hidden');
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Submit Request to AV Technicians';
+  }
+}
+
+// --- Track Status ---
+async function runTrackSearch(query) {
+  const q = query.trim();
+  if (!q) return;
+  const param = q.toUpperCase().startsWith('AV-')
+    ? `code=${encodeURIComponent(q)}`
+    : `idNumber=${encodeURIComponent(q)}`;
+
+  try {
+    const res = await fetch(`/api/requests/lookup?${param}`);
+    const data = await res.json();
+    renderRequestList($('#track-results'), data.requests || [], false);
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+// --- Shared Request Card Renderer ---
+function renderRequestList(container, list, isAdminView) {
+  if (!list || list.length === 0) {
+    container.innerHTML = `<div class="empty-state"><p>No matching requests found.</p></div>`;
+    return;
+  }
+
+  container.innerHTML = list
+    .map((req) => {
+      const detailsHtml =
+        req.type === 'borrow'
+          ? `<strong>Items:</strong> ${(req.items || []).map((i) => `${escapeHtml(i.name)} (x${i.qty})`).join(', ')}
+             ${req.returnTime ? ` &bull; <strong>Return:</strong> ${escapeHtml(req.returnTime)}` : ''}
+             ${req.purpose ? `<br/><strong>Purpose:</strong> ${escapeHtml(req.purpose)}` : ''}`
+          : `<strong>Issue:</strong> ${escapeHtml(req.issueType)}
+             ${req.description ? `<br/><strong>Notes:</strong> ${escapeHtml(req.description)}` : ''}`;
+
+      const adminActionsHtml = isAdminView ? buildAdminActions(req) : '';
+
+      return `
+        <article class="request-card" data-req-id="${req.id}">
+          <div class="req-card-top">
+            <div class="ticket-badges">
+              <span class="ticket-code">${escapeHtml(req.ticketCode)}</span>
+              <span class="pill-badge blue-pill">${req.type === 'borrow' ? 'Borrow' : 'TV Troubleshoot'}</span>
+              <span class="status-badge status-${req.status}">${formatStatus(req.status)}</span>
+              ${req.urgency === 'urgent' ? '<span class="urgent-badge">URGENT</span>' : ''}
+            </div>
+            <span class="muted-text">${formatTime(req.createdAt)}</span>
+          </div>
+
+          <div class="req-meta-grid">
+            <div class="req-meta-item"><span>Name</span><strong>${escapeHtml(req.fullName)}</strong></div>
+            <div class="req-meta-item"><span>ID No. &amp; Section</span><strong>${escapeHtml(req.idNumber)} &bull; ${escapeHtml(req.section)}</strong></div>
+            <div class="req-meta-item"><span>Teacher-in-Charge</span><strong>${escapeHtml(req.teacherInCharge || 'N/A')}</strong></div>
+            <div class="req-meta-item"><span>Room / Location</span><strong>${escapeHtml(req.room)}</strong></div>
+          </div>
+
+          <div class="req-detail-box">${detailsHtml}</div>
+
+          ${req.assignedTech || req.techNotes ? `
+            <div class="muted-text" style="margin-bottom:8px;">
+              ${req.assignedTech ? `<strong>Tech:</strong> ${escapeHtml(req.assignedTech)} ` : ''}
+              ${req.techNotes ? `&bull; <strong>Remarks:</strong> ${escapeHtml(req.techNotes)}` : ''}
+            </div>
+          ` : ''}
+
+          ${adminActionsHtml}
+        </article>
+      `;
+    })
+    .join('');
+}
+
+function buildAdminActions(req) {
+  const btns = [];
+  if (req.type === 'borrow') {
+    if (req.status === 'pending') {
+      btns.push(`<button class="action-chip action-approve" data-status="borrowed">Approve &amp; Release</button>`);
+      btns.push(`<button class="action-chip action-decline" data-status="declined">Decline</button>`);
+    } else if (req.status === 'approved' || req.status === 'borrowed') {
+      btns.push(`<button class="action-chip action-complete" data-status="returned">Mark Returned</button>`);
+    }
+  } else {
+    if (req.status === 'pending') {
+      btns.push(`<button class="action-chip action-approve" data-status="in_progress">Dispatch Tech</button>`);
+      btns.push(`<button class="action-chip action-complete" data-status="resolved">Mark Resolved</button>`);
+    } else if (req.status === 'in_progress') {
+      btns.push(`<button class="action-chip action-complete" data-status="resolved">Mark Resolved</button>`);
+    }
+  }
+  btns.push(`<button class="action-chip action-delete" data-delete="1">Delete</button>`);
+  return `<div class="req-actions-row">${btns.join('')}</div>`;
+}
+
+// --- Admin Panel ---
+async function verifyAdminPin(pin) {
+  const errBox = $('#admin-login-error');
+  errBox.classList.add('hidden');
+
+  try {
+    const res = await fetch('/api/admin/verify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pin })
+    });
+    if (!res.ok) {
+      throw new Error('Incorrect PIN. Default AV Tech PIN is 1970.');
+    }
+    state.adminPin = pin;
+    sessionStorage.setItem('aths_av_pin', pin);
+    $('#admin-login-card').classList.add('hidden');
+    $('#admin-dashboard').classList.remove('hidden');
+    loadAdminData();
+    initQrGenerator();
+  } catch (err) {
+    errBox.textContent = err.message;
+    errBox.classList.remove('hidden');
+  }
+}
+
+async function loadAdminData() {
+  if (!state.adminPin) return;
+  try {
+    const res = await fetch('/api/requests', {
+      headers: { 'x-admin-pin': state.adminPin }
+    });
+    if (res.status === 401) {
+      logoutAdmin();
+      return;
+    }
+    const data = await res.json();
+    state.adminRequests = data.requests || [];
+    state.inventory = data.inventory || [];
+
+    $('#stat-pending').textContent = data.stats.pendingCount;
+    $('#stat-borrowed').textContent = data.stats.activeBorrowCount;
+    $('#stat-trouble').textContent = data.stats.activeTroubleshootCount;
+    $('#stat-completed').textContent = data.stats.completedCount;
+
+    renderFilteredAdminRequests();
+    renderAdminInventory();
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+function renderFilteredAdminRequests() {
+  const f = state.adminFilter;
+  const filtered = state.adminRequests.filter((r) => {
+    if (f === 'all') return true;
+    if (f === 'pending') return r.status === 'pending';
+    if (f === 'borrow') return r.type === 'borrow';
+    if (f === 'troubleshoot') return r.type === 'troubleshoot';
+    if (f === 'active') return ['approved', 'borrowed', 'in_progress'].includes(r.status);
+    if (f === 'completed') return ['returned', 'resolved', 'declined'].includes(r.status);
+    return true;
+  });
+  renderRequestList($('#admin-requests-list'), filtered, true);
+}
+
+function renderAdminInventory() {
+  const grid = $('#admin-inventory-table');
+  grid.innerHTML = state.inventory
+    .map(
+      (item) => `
+      <div class="inv-chip">
+        <span class="inv-chip-name">${escapeHtml(item.name)}</span>
+        <span class="muted-text">Out: <strong>${item.outQty}</strong> &bull; Total: <strong>${item.totalQty}</strong></span>
+        <span class="inv-chip-count ${item.availableQty === 0 ? 'none' : ''}">${item.availableQty} Available</span>
+      </div>
+    `
+    )
+    .join('');
+}
+
+function logoutAdmin() {
+  state.adminPin = '';
+  sessionStorage.removeItem('aths_av_pin');
+  $('#admin-dashboard').classList.add('hidden');
+  $('#admin-login-card').classList.remove('hidden');
+  $('#admin-pin-input').value = '';
+}
+
+async function updateRequestStatus(id, status) {
+  let assignedTech;
+  if (status === 'borrowed' || status === 'in_progress') {
+    assignedTech = prompt('Enter AV Technician Name (optional):', 'ATecHS AV Tech') ?? '';
+  }
+  await fetch(`/api/requests/${id}`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-admin-pin': state.adminPin
+    },
+    body: JSON.stringify({ status, assignedTech })
+  });
+  loadAdminData();
+  loadInventory();
+}
+
+async function deleteRequest(id) {
+  if (!confirm('Delete this request record?')) return;
+  await fetch(`/api/requests/${id}`, {
+    method: 'DELETE',
+    headers: { 'x-admin-pin': state.adminPin }
+  });
+  loadAdminData();
+  loadInventory();
+}
+
+// --- QR Code Generator ---
+async function initQrGenerator() {
+  const urlInput = $('#qr-url-input');
+  if (!urlInput.value) {
+    urlInput.value = window.location.origin;
+  }
+  renderQrCode(urlInput.value);
+
+  try {
+    const res = await fetch('/api/network-info');
+    const info = await res.json();
+    const lanContainer = $('#lan-suggestions');
+    const chips = [
+      `<button type="button" class="filter-pill" data-qr-url="${escapeHtml(window.location.origin)}">Current URL</button>`
+    ];
+    for (const addr of info.addresses || []) {
+      const lanUrl = `http://${addr.address}:${info.port}`;
+      chips.push(`<button type="button" class="filter-pill" data-qr-url="${escapeHtml(lanUrl)}">Wi-Fi: ${escapeHtml(addr.address)}</button>`);
+    }
+    lanContainer.innerHTML = chips.join('');
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+async function renderQrCode(url) {
+  const img = $('#qr-image');
+  if (!img) return;
+  const targetUrl = (url || window.location.origin).trim();
+  try {
+    const res = await fetch(`/api/qr?text=${encodeURIComponent(targetUrl)}`);
+    const data = await res.json();
+    if (data.dataUrl) {
+      img.src = data.dataUrl;
+    }
+  } catch (err) {
+    console.error('Failed to render QR code:', err);
+  }
+}
+
+// --- Event Listeners ---
+document.addEventListener('DOMContentLoaded', () => {
+  // Nav clicks
+  $$('.nav-btn, .mob-nav-btn').forEach((btn) => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+  $$('[data-tab-jump]').forEach((btn) => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tabJump));
+  });
+
+  // Home CTA buttons
+  $('#hero-borrow-btn').addEventListener('click', () => openRequestForm('borrow'));
+  $('#hero-trouble-btn').addEventListener('click', () => openRequestForm('troubleshoot'));
+  $$('[data-quick-request]').forEach((btn) => {
+    btn.addEventListener('click', () => openRequestForm(btn.dataset.quickRequest));
+  });
+
+  // Request Form toggles
+  $$('.seg-btn').forEach((btn) => {
+    btn.addEventListener('click', () => setRequestType(btn.dataset.reqType));
+  });
+  $$('.role-pill').forEach((btn) => {
+    btn.addEventListener('click', () => setRequesterRole(btn.dataset.role));
+  });
+  $$('.urgency-pill').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.urgency = btn.dataset.urgency;
+      $$('.urgency-pill').forEach((b) => b.classList.toggle('active', b === btn));
+    });
+  });
+
+  // Issue chips
+  $('#issue-chips').addEventListener('click', (e) => {
+    const btn = e.target.closest('.chip-btn');
+    if (!btn) return;
+    state.selectedIssue = btn.dataset.issue;
+    $$('#issue-chips .chip-btn').forEach((b) => b.classList.toggle('active', b === btn));
+  });
+
+  // Equipment stepper
+  $('#equipment-selector').addEventListener('click', (e) => {
+    const btn = e.target.closest('.qty-btn');
+    if (!btn) return;
+    const id = btn.dataset.qtyId;
+    const delta = Number(btn.dataset.delta);
+    const inv = state.inventory.find((i) => i.id === id);
+    const max = inv ? inv.availableQty : 10;
+    const next = Math.max(0, Math.min(max, (state.selectedItems[id] || 0) + delta));
+    state.selectedItems[id] = next;
+    renderEquipmentSelector();
+  });
+
+  $('#av-request-form').addEventListener('submit', handleRequestSubmit);
+
+  $('#submit-another-btn').addEventListener('click', () => {
+    $('#ticket-success-card').classList.add('hidden');
+    $('#av-request-form').closest('.form-card').classList.remove('hidden');
+  });
+  $('#track-new-ticket-btn').addEventListener('click', () => {
+    $('#track-query').value = state.lastTicketCode;
+    switchTab('track');
+    runTrackSearch(state.lastTicketCode);
+  });
+
+  // Track form
+  $('#track-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    runTrackSearch($('#track-query').value);
+  });
+
+  // Admin login & controls
+  $('#admin-login-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    verifyAdminPin($('#admin-pin-input').value.trim());
+  });
+  $('#admin-refresh-btn').addEventListener('click', loadAdminData);
+  $('#admin-logout-btn').addEventListener('click', logoutAdmin);
+
+  $$('.subnav-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const view = btn.dataset.adminView;
+      $$('.subnav-btn').forEach((b) => b.classList.toggle('active', b === btn));
+      $$('.admin-subview').forEach((v) => v.classList.add('hidden'));
+      $(`#admin-view-${view}`).classList.remove('hidden');
+      if (view === 'qr') initQrGenerator();
+    });
+  });
+
+  $$('.filter-pill').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.adminFilter = btn.dataset.filter;
+      $$('.filter-pill').forEach((b) => b.classList.toggle('active', b === btn));
+      renderFilteredAdminRequests();
+    });
+  });
+
+  $('#admin-requests-list').addEventListener('click', (e) => {
+    const card = e.target.closest('.request-card');
+    if (!card) return;
+    const id = card.dataset.reqId;
+    const statusBtn = e.target.closest('[data-status]');
+    const delBtn = e.target.closest('[data-delete]');
+    if (statusBtn) updateRequestStatus(id, statusBtn.dataset.status);
+    if (delBtn) deleteRequest(id);
+  });
+
+  // QR controls
+  $('#qr-url-input').addEventListener('input', (e) => renderQrCode(e.target.value));
+  $('#lan-suggestions').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-qr-url]');
+    if (!btn) return;
+    $('#qr-url-input').value = btn.dataset.qrUrl;
+    renderQrCode(btn.dataset.qrUrl);
+  });
+  $('#print-qr-btn').addEventListener('click', () => window.print());
+  $('#download-qr-btn').addEventListener('click', () => {
+    const img = $('#qr-image');
+    if (!img || !img.src) return;
+    const link = document.createElement('a');
+    link.download = 'ATHS-AV-Portal-QR.png';
+    link.href = img.src;
+    link.click();
+  });
+
+  // Auto-unlock admin if already signed in during session
+  if (state.adminPin) {
+    $('#admin-login-card').classList.add('hidden');
+    $('#admin-dashboard').classList.remove('hidden');
+  }
+
+  // Initial load
+  loadInventory();
+});
